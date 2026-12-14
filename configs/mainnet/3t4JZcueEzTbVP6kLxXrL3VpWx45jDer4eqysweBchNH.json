@@ -40,6 +40,12 @@
     "twap_source": 1,
     "max_age_slot": 165
   },
+  "6": {
+    "label": "Fixed 1.12 price",
+    "oracle_type": "FixedPrice",
+    "fixed_price": 1.12,
+    "max_age_slot": 12000
+  },
   "7": {
     "label": "Chainlink USDC/USD",
     "oracle_type": "Chainlink",
@@ -83,6 +89,13 @@
     "cap_entry": 12,
     "floor_entry": 189
   },
+  "15": {
+    "label": "Chainlink U/USD",
+    "oracle_type": "Chainlink",
+    "chainlink_feed_id": "0x0003dcac3ca279879531b85657cb87f6f89b910ce698819f6ae582906977aa01",
+    "confidence_factor": 200,
+    "twap_enabled": ["1h"]
+  },
   "16": {
     "label": "Capped USDT/USD",
     "oracle_type": "CappedFloored",
@@ -90,6 +103,12 @@
     "source_entry": 120,
     "cap_entry": 12,
     "floor_entry": 189
+  },
+  "17": {
+    "label": "TWAP Chainlink U/USD",
+    "oracle_type": "ScopeTwap1h",
+    "twap_source": 15,
+    "max_age_slot": 165
   },
   "19": {
     "label": "Capped USDS/USD",
@@ -114,157 +133,113 @@
     "cap_entry": 12,
     "floor_entry": 189
   },
-  "30": {
-    "label": "Chainlink AAPLx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008e64e9538dea4c50f9a8203d2c8993b6f3756da73cabafbb204637310c450",
-    "market_status_behavior": "Open"
+  "26": {
+    "label": "Capped hyUSD/USD",
+    "oracle_type": "CappedFloored",
+    "sources_max_age_s": 7200,
+    "source_entry": 155,
+    "cap_entry": 12
   },
-  "31": {
-    "label": "Chainlink TWAP AAPLx/USD",
+  "27": {
+    "label": "PythLazerEMA eHYUSD/hyUSD.RR",
+    "oracle_type": "PythLazerEMA",
+    "pyth_lazer_ema_source_entry": 154
+  },
+  "28": {
+    "label": "PythLazerEMA hyUSD/USD.RR",
+    "oracle_type": "PythLazerEMA",
+    "pyth_lazer_ema_source_entry": 155
+  },
+  "34": {
+    "label": "PythLazer INJ/USD",
+    "oracle_type": "PythLazer",
+    "pyth_lazer_feed_id": 46,
+    "pyth_lazer_exponent": 8,
+    "bid_ask_spread_factor": 50,
+    "price_confidence_factor": 50,
+    "ema_enabled": true,
+    "ema_confidence_factor": 50
+  },
+  "35": {
+    "label": "PythLazerEMA INJ/USD",
+    "oracle_type": "PythLazerEMA",
+    "pyth_lazer_ema_source_entry": 34
+  },
+  "42": {
+    "label": "PythLazer sUSN/USD.RR",
+    "oracle_type": "PythLazer",
+    "pyth_lazer_feed_id": 3964,
+    "pyth_lazer_exponent": 8,
+    "price_confidence_factor": 100,
+    "ema_enabled": true,
+    "ema_confidence_factor": 100,
+    "ref_price": 132,
+    "ref_price_tolerance_bps": 500
+  },
+  "43": {
+    "label": "PythLazerEMA sUSN/USD.RR",
+    "oracle_type": "PythLazerEMA",
+    "pyth_lazer_ema_source_entry": 42
+  },
+  "50": {
+    "label": "Orca sUSN/USDC",
+    "oracle_mapping": "Gmz8Rz7DNZaVSH9dC6x2Skz2xL9s8eas4pP7k2AB4iUv",
+    "oracle_type": "OrcaWhirlpoolAtoB",
+    "eager_eval_price_move_bps": 1
+  },
+  "56": {
+    "label": "Chainlink SMB/wYLDS",
+    "oracle_type": "ChainlinkExchangeRate",
+    "chainlink_feed_id": "0x00076f0ebf018138682718578c470922765bbc424d02aef426ddfb6f37a623b4",
+    "twap_enabled": ["1h"],
+    "ref_price": 197,
+    "ref_price_tolerance_bps": 500
+  },
+  "64": {
+    "label": "TWAP Chainlink SMB/wYLDS",
     "oracle_type": "ScopeTwap1h",
-    "twap_source": 33,
+    "twap_source": 56,
     "max_age_slot": 165
   },
-  "33": {
-    "label": "Chainlink AAPLx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008e64e9538dea4c50f9a8203d2c8993b6f3756da73cabafbb204637310c450",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
+  "65": {
+    "label": "Exponent PT-2705/reUSD",
+    "oracle_type": "DiscountToMaturity",
+    "discount_per_year_bps": 2500,
+    "maturity_timestamp": 1810807200
   },
-  "38": {
-    "label": "Chainlink GOOGLx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081e842c78eee5a521e7c876e749715e980f07349f9edf868fe1078403d6b1",
-    "market_status_behavior": "Open"
+  "66": {
+    "label": "Fixed k PT-2705/reUSD",
+    "oracle_type": "FixedPrice",
+    "fixed_price": 0.867
   },
-  "39": {
-    "label": "Chainlink TWAP GOOGLx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 41,
-    "max_age_slot": 165
-  },
-  "41": {
-    "label": "Chainlink GOOGLx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081e842c78eee5a521e7c876e749715e980f07349f9edf868fe1078403d6b1",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "46": {
-    "label": "Chainlink NVDAx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008adc184847ba8d17f0030c15e78f61b83eda2e190f30346c4ea3babed647d",
-    "market_status_behavior": "Open"
-  },
-  "47": {
-    "label": "Chainlink TWAP NVDAx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 49,
-    "max_age_slot": 165
-  },
-  "49": {
-    "label": "Chainlink NVDAx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008adc184847ba8d17f0030c15e78f61b83eda2e190f30346c4ea3babed647d",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "52": {
-    "label": "Chainlink AMZNx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008fdc9c3ba3f3a8f44424d7e1d9f56ca47510fe942985b41622f7314bedd8b",
-    "market_status_behavior": "Open"
-  },
-  "53": {
-    "label": "Chainlink TWAP AMZNx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 55,
-    "max_age_slot": 165
-  },
-  "55": {
-    "label": "Chainlink AMZNx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008fdc9c3ba3f3a8f44424d7e1d9f56ca47510fe942985b41622f7314bedd8b",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "60": {
-    "label": "Chainlink TSLAx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00084edc844a6f88449c59c8cfcdb2225799a2330503472cb0bc4f9369a717fa",
-    "market_status_behavior": "Open"
-  },
-  "61": {
-    "label": "Chainlink TWAP TSLAx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 63,
-    "max_age_slot": 165
-  },
-  "63": {
-    "label": "Chainlink TSLAx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00084edc844a6f88449c59c8cfcdb2225799a2330503472cb0bc4f9369a717fa",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
+  "67": {
+    "label": "reUSD NAV * k PT-2705",
+    "oracle_type": "MultiplicationChain",
+    "max_age_slot": 165,
+    "sources_max_age_s": 600,
+    "source_entries": [445, 66]
   },
   "68": {
-    "label": "Chainlink COINx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x000807d210856cc2783978eb01ba478aa6ae15b7bad433e3a10e9c343421cc49",
-    "market_status_behavior": "Open"
+    "label": "PT-2705 reUSD NAV factor (cap 1)",
+    "oracle_type": "CappedFloored",
+    "sources_max_age_s": 600,
+    "source_entry": 67,
+    "cap_entry": 12
   },
   "69": {
-    "label": "Chainlink TWAP COINx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 71,
-    "max_age_slot": 165
+    "label": "Checked PT-2705/reUSD",
+    "oracle_type": "CappedFloored",
+    "sources_max_age_s": 600,
+    "source_entry": 445,
+    "cap_entry": 65,
+    "floor_entry": 65
   },
-  "71": {
-    "label": "Chainlink COINx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x000807d210856cc2783978eb01ba478aa6ae15b7bad433e3a10e9c343421cc49",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "76": {
-    "label": "Chainlink MSTRx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081af08dfd67dcee9394faecd71eb1dc586eb2a396509f1c49380976d69739",
-    "market_status_behavior": "Open"
-  },
-  "77": {
-    "label": "Chainlink TWAP MSTRx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 79,
-    "max_age_slot": 165
-  },
-  "79": {
-    "label": "Chainlink MSTRx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081af08dfd67dcee9394faecd71eb1dc586eb2a396509f1c49380976d69739",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "80": {
-    "label": "Chainlink SPYx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081025c627b3392ee8bfeb1dbd1297382cbf2dadc30aeedacb3278a9f0b21f",
-    "market_status_behavior": "Open"
-  },
-  "81": {
-    "label": "Chainlink TWAP SPYx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 83,
-    "max_age_slot": 165
-  },
-  "83": {
-    "label": "Chainlink SPYx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00081025c627b3392ee8bfeb1dbd1297382cbf2dadc30aeedacb3278a9f0b21f",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
+  "70": {
+    "label": "PT-2705/reUSD x NAV factor",
+    "oracle_type": "MultiplicationChain",
+    "max_age_slot": 165,
+    "sources_max_age_s": 600,
+    "source_entries": [69, 68]
   },
   "84": {
     "label": "PythLazer STRC/USD * 1.1",
@@ -280,45 +255,12 @@
     "sources_max_age_s": 600,
     "source_entries": [287, 88]
   },
-  "86": {
-    "label": "Chainlink QQQx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008707410e2c111fb0e80cab2fa004b215eea2d95b106e700243f9ebcc8fbd9",
-    "market_status_behavior": "Open"
-  },
-  "87": {
-    "label": "Chainlink TWAP QQQx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 89,
-    "max_age_slot": 165
-  },
   "88": {
     "label": "ONyc NAV adj factor (max 1)",
     "oracle_type": "CappedFloored",
     "sources_max_age_s": 600,
     "source_entry": 100,
     "cap_entry": 12
-  },
-  "89": {
-    "label": "Chainlink QQQx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x0008707410e2c111fb0e80cab2fa004b215eea2d95b106e700243f9ebcc8fbd9",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
-  "90": {
-    "label": "Chainlink oTFYe/EUR",
-    "oracle_type": "ChainlinkNAV",
-    "chainlink_feed_id": "0x0009327d44bd0871bf2baf276399f825b83b6bb7a90a25641ed34de5f37155e0",
-    "twap_enabled": ["1h"],
-    "ref_price": 12,
-    "ref_price_tolerance_bps": 200
-  },
-  "91": {
-    "label": "TWAP Chainlink oTFYe/EUR",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 90,
-    "max_age_slot": 165
   },
   "92": {
     "label": "Raydium SPCX/USDC",
@@ -357,18 +299,6 @@
     "oracle_type": "FixedPrice",
     "fixed_price": 0.84
   },
-  "98": {
-    "label": "Chainlink HOODx/USD Open",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00088cf407215dc12239f90b6b4837571aca4939a65cfa564a50af23f48aef37",
-    "market_status_behavior": "Open"
-  },
-  "99": {
-    "label": "Chainlink TWAP HOODx/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 101,
-    "max_age_slot": 165
-  },
   "100": {
     "label": "ONyc NAV * k",
     "oracle_type": "MultiplicationChain",
@@ -376,36 +306,17 @@
     "sources_max_age_s": 600,
     "source_entries": [350, 97]
   },
-  "101": {
-    "label": "Chainlink HOODx/USD AllUpdates",
-    "oracle_type": "ChainlinkRWA",
-    "chainlink_feed_id": "0x00088cf407215dc12239f90b6b4837571aca4939a65cfa564a50af23f48aef37",
-    "market_status_behavior": "AllUpdates",
-    "twap_enabled": ["1h"]
-  },
   "102": {
     "label": "Chainlink PYUSD/USD DEX",
     "oracle_type": "Chainlink",
     "chainlink_feed_id": "0x0003194129dfc274a16d8eb91a1c3646edde4370315f1de73a7d781e04ed2401",
-    "confidence_factor": 200
+    "confidence_factor": 200,
+    "twap_enabled": ["1h"]
   },
   "103": {
     "label": "Chainlink WYLDS/USDC",
     "oracle_type": "ChainlinkExchangeRate",
     "chainlink_feed_id": "0x0007e9af70f0c0c8a5f815f33cf8c9354091fd918d3a5dd5831080ad44e6d09b"
-  },
-  "104": {
-    "label": "Chainlink PUMP/USD",
-    "oracle_type": "Chainlink",
-    "chainlink_feed_id": "0x00032ce910d5ee7e47506b9f0607acdc017fb6cd92ed3696eb3573db6ad41cb9",
-    "confidence_factor": 50,
-    "twap_enabled": ["1h"]
-  },
-  "105": {
-    "label": "Chainlink TWAP PUMP/USD",
-    "oracle_type": "ScopeTwap1h",
-    "twap_source": 104,
-    "max_age_slot": 165
   },
   "106": {
     "label": "nBASIS total supply",
@@ -443,37 +354,6 @@
     "oracle_type": "ScopeTwap1h",
     "twap_source": 163,
     "max_age_slot": 165
-  },
-  "112": {
-    "label": "dzSOL/SOL",
-    "oracle_mapping": "3fV1sdGeXaNEZj6EPDTpub82pYxcRXwt2oie6jkSzeWi",
-    "oracle_type": "SplStake",
-    "ref_price_tolerance_bps": 1000,
-    "ref_price": 12
-  },
-  "113": {
-    "label": "LsSOL/SOL",
-    "oracle_mapping": "CCcYLoF18ntXCnS98HeoCEUrqN8nwN2ZGUKeP4hZH9xh",
-    "oracle_type": "SplStake"
-  },
-  "114": {
-    "label": "TruSOL/SOL",
-    "oracle_mapping": "EyKyx9LKz7Qbp6PSbBRoMdt8iNYp8PvFVupQTQRMY9AM",
-    "oracle_type": "SplStake"
-  },
-  "115": {
-    "label": "jagSOL/SOL",
-    "oracle_mapping": "jagEdDepWUgexiu4jxojcRWcVKKwFqgZBBuAoGu2BxM",
-    "oracle_type": "SplStake",
-    "ref_price_tolerance_bps": 1000,
-    "ref_price": 252
-  },
-  "116": {
-    "label": "edgeSOL/SOL",
-    "oracle_mapping": "edgejNWAqkePLpi5sHRxT9vHi7u3kSHP9cocABPKiWZ",
-    "oracle_type": "SplStake",
-    "ref_price_tolerance_bps": 1000,
-    "ref_price": 307
   },
   "117": {
     "label": "Chainlink EUR/USD AllUpdates",
@@ -579,7 +459,7 @@
     "max_divergence_bps": 100,
     "source_entries": [117, 128],
     "twap_enabled": ["1h"],
-    "ref_price": 363,
+    "ref_price": 6,
     "ref_price_tolerance_bps": 500
   },
   "131": {
@@ -682,13 +562,6 @@
     "cap_entry": 4,
     "floor_entry": 4
   },
-  "145": {
-    "label": "Chainlink PYUSD/USD",
-    "oracle_type": "Chainlink",
-    "chainlink_feed_id": "0x0003313e5ba57741dd23e2e239730977b3a2a65fcdca08a8609c6e5bac09f88f",
-    "confidence_factor": 200,
-    "twap_enabled": ["1h"]
-  },
   "146": {
     "label": "PythLazer PYUSD/USD",
     "oracle_type": "PythLazer",
@@ -704,7 +577,7 @@
     "oracle_type": "MostRecentOf",
     "sources_max_age_s": 7200,
     "max_divergence_bps": 50,
-    "source_entries": [145, 146]
+    "source_entries": [102, 146]
   },
   "148": {
     "label": "Capped PYUSD/USD",
@@ -752,7 +625,9 @@
     "pyth_lazer_exponent": 8,
     "price_confidence_factor": 100,
     "ema_enabled": true,
-    "ema_confidence_factor": 100
+    "ema_confidence_factor": 100,
+    "ref_price": 381,
+    "ref_price_tolerance_bps": 300
   },
   "155": {
     "label": "PythLazer hyUSD/USD.RR",
@@ -1344,14 +1219,14 @@
     "max_age_slot": 165,
     "sources_max_age_s": 600,
     "source_entries": [209, 171],
-    "ref_price": 183,
-    "ref_price_tolerance_bps": 500
+    "ref_price": 381,
+    "ref_price_tolerance_bps": 2000
   },
   "241": {
     "label": "MostRecent APYUSD/USD",
     "oracle_type": "MostRecentOf",
     "source_entries": [240, 196],
-    "max_divergence_bps": 400,
+    "max_divergence_bps": 500,
     "sources_max_age_s": 600
   },
   "242": {
@@ -1398,8 +1273,8 @@
     "sources_max_age_s": 7200,
     "max_divergence_bps": 100,
     "source_entries": [503, 242],
-    "ref_price": 132,
-    "ref_price_tolerance_bps": 500
+    "ref_price": 306,
+    "ref_price_tolerance_bps": 100
   },
   "248": {
     "label": "Most recent USCC/USD",
@@ -1418,7 +1293,7 @@
     "sources_max_age_s": 172800,
     "max_divergence_bps": 300,
     "source_entries": [117, 244],
-    "ref_price": 363,
+    "ref_price": 6,
     "ref_price_tolerance_bps": 500
   },
   "250": {
@@ -1442,8 +1317,7 @@
   "252": {
     "label": "Fixed price (1.1)",
     "oracle_type": "FixedPrice",
-    "fixed_price": 1.1,
-    "max_age_slot": 12000
+    "fixed_price": 1.1
   },
   "253": {
     "label": "Fixed price (1.2)",
@@ -2190,9 +2064,9 @@
     "max_age_slot": 165
   },
   "356": {
-    "label": "Chainlink TWAP PYUSD/USD",
+    "label": "Chainlink TWAP PYUSD/USD DEX",
     "oracle_type": "ScopeTwap1h",
-    "twap_source": 145,
+    "twap_source": 102,
     "max_age_slot": 165
   },
   "357": {
@@ -2654,8 +2528,8 @@
     "oracle_type": "ChainlinkExchangeRate",
     "chainlink_feed_id": "0x00076185d4b7a4961db969a90353e84a18a0125388535e6dda0f0faeeb4e8f51",
     "twap_enabled": ["1h"],
-    "ref_price": 255,
-    "ref_price_tolerance_bps": 500
+    "ref_price": 205,
+    "ref_price_tolerance_bps": 100
   },
   "424": {
     "label": "TWAP Chainlink AUTO/wYLDS",
@@ -2972,7 +2846,7 @@
     "oracle_type": "ChainlinkNAV",
     "chainlink_feed_id": "0x0009e317dc672d25d41ef29aec9a04570f6645d9a82d36478f392b0b519600d9",
     "twap_enabled": ["1h"],
-    "ref_price": 12,
+    "ref_price": 197,
     "ref_price_tolerance_bps": 200
   },
   "472": {
@@ -3031,8 +2905,8 @@
     "price_confidence_factor": 100,
     "ema_enabled": true,
     "ema_confidence_factor": 100,
-    "ref_price": 369,
-    "ref_price_tolerance_bps": 200
+    "ref_price": 363,
+    "ref_price_tolerance_bps": 100
   },
   "480": {
     "label": "PythLazerEMA PST/USDC",
@@ -3251,7 +3125,7 @@
     "chainlink_feed_id": "0x0007783c030835805be1f24afc3c5cd242c97e029b4b2c70e41b278c3f771e96",
     "twap_enabled": ["1h"],
     "ref_price": 12,
-    "ref_price_tolerance_bps": 500
+    "ref_price_tolerance_bps": 2000
   },
   "510": {
     "label": "TWAP Chainlink APXUSD/USD",
