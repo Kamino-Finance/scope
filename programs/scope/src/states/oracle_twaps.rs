@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 use bytemuck::{Pod, Zeroable};
 use num_enum::{IntoPrimitive, TryFromPrimitive};
+use pod_types::{pod_u128_accessors, PodU128};
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 use strum::{EnumCount, EnumIter, IntoEnumIterator};
@@ -11,6 +12,8 @@ use crate::{errors::ScopeError, MAX_ENTRIES};
     Debug, PartialEq, Eq, Clone, Copy, TryFromPrimitive, IntoPrimitive, EnumIter, EnumCount,
 )]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+// For the IDL only: it is an argument of `idl_missing_types`
+#[cfg_attr(feature = "idl-build", derive(AnchorSerialize, AnchorDeserialize))]
 #[repr(usize)]
 pub enum EmaType {
     #[cfg_attr(feature = "serde", serde(rename = "1h"))]
@@ -29,45 +32,52 @@ pub struct EmaTwap {
     pub last_update_slot: u64, // the slot when the last observation was added
     pub last_update_unix_timestamp: u64,
 
-    pub current_ema_1h: u128,
+    pub current_ema_1h: PodU128,
     /// The sample tracker is a 64 bit number where each bit represents a point in time.
     pub updates_tracker_1h: u64,
     pub updates_tracker_7d: u64,
 
-    pub current_ema_8h: u128,
-    pub current_ema_24h: u128,
+    pub current_ema_8h: PodU128,
+    pub current_ema_24h: PodU128,
     pub updates_tracker_8h: u64,
     pub updates_tracker_24h: u64,
 
-    pub current_ema_7d: u128,
+    pub current_ema_7d: PodU128,
 
-    pub padding_1: [u128; 35],
+    pub padding_1: [PodU128; 35],
 }
+
+pod_u128_accessors!(EmaTwap {
+    current_ema_1h / set_current_ema_1h,
+    current_ema_8h / set_current_ema_8h,
+    current_ema_24h / set_current_ema_24h,
+    current_ema_7d / set_current_ema_7d,
+});
 
 impl Default for EmaTwap {
     fn default() -> Self {
         Self {
             last_update_slot: 0,
             last_update_unix_timestamp: 0,
-            current_ema_1h: 0,
-            current_ema_8h: 0,
-            current_ema_24h: 0,
+            current_ema_1h: 0.into(),
+            current_ema_8h: 0.into(),
+            current_ema_24h: 0.into(),
             updates_tracker_1h: 0,
             updates_tracker_8h: 0,
             updates_tracker_24h: 0,
-            current_ema_7d: 0,
+            current_ema_7d: 0.into(),
             updates_tracker_7d: 0,
-            padding_1: [0_u128; 35],
+            padding_1: [PodU128::default(); 35],
         }
     }
 }
 
 impl EmaTwap {
     pub fn reset(&mut self) {
-        self.current_ema_1h = 0;
-        self.current_ema_8h = 0;
-        self.current_ema_24h = 0;
-        self.current_ema_7d = 0;
+        self.set_current_ema_1h(0);
+        self.set_current_ema_8h(0);
+        self.set_current_ema_24h(0);
+        self.set_current_ema_7d(0);
         self.updates_tracker_1h = 0;
         self.updates_tracker_8h = 0;
         self.updates_tracker_24h = 0;
@@ -91,7 +101,9 @@ impl OracleTwaps {
     }
 }
 
-#[derive(Debug, Clone, Copy, AnchorSerialize, AnchorDeserialize, Zeroable, Pod, PartialEq)]
+#[derive(
+    Debug, Clone, Copy, Default, AnchorSerialize, AnchorDeserialize, Zeroable, Pod, PartialEq,
+)]
 #[repr(C)]
 pub struct TwapEnabledBitmask {
     bitmask: u8,

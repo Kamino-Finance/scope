@@ -23,6 +23,7 @@ pub const CONDITIONAL_MAX_SOURCES: usize = 3;
     TryFromPrimitive,
 )]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[borsh(use_discriminant = false)]
 #[repr(u8)]
 pub enum Condition {
     /// A > B

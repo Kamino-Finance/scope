@@ -130,19 +130,19 @@ mod utils {
             return Ok(false);
         }
 
-        let (current_ema, updates_tracker) = match ema_type {
-            EmaType::Ema1h => (&mut twap.current_ema_1h, &mut twap.updates_tracker_1h),
-            EmaType::Ema8h => (&mut twap.current_ema_8h, &mut twap.updates_tracker_8h),
-            EmaType::Ema24h => (&mut twap.current_ema_24h, &mut twap.updates_tracker_24h),
-            EmaType::Ema7d => (&mut twap.current_ema_7d, &mut twap.updates_tracker_7d),
+        let (current_ema, set_current_ema): (u128, fn(&mut EmaTwap, u128)) = match ema_type {
+            EmaType::Ema1h => (twap.current_ema_1h(), EmaTwap::set_current_ema_1h),
+            EmaType::Ema8h => (twap.current_ema_8h(), EmaTwap::set_current_ema_8h),
+            EmaType::Ema24h => (twap.current_ema_24h(), EmaTwap::set_current_ema_24h),
+            EmaType::Ema7d => (twap.current_ema_7d(), EmaTwap::set_current_ema_7d),
         };
 
         if twap.last_update_slot == 0 {
-            *current_ema = Decimal::from(price).to_scaled_val().unwrap();
+            set_current_ema(twap, Decimal::from(price).to_scaled_val::<u128>().unwrap());
             return Ok(true);
         }
 
-        let ema_decimal = Decimal::from_scaled_val(*current_ema);
+        let ema_decimal = Decimal::from_scaled_val(current_ema);
         let price_decimal = Decimal::from(price);
 
         let smoothing_factor = get_adjusted_smoothing_factor(
@@ -153,12 +153,19 @@ mod utils {
         let new_ema =
             price_decimal * smoothing_factor + (Decimal::one() - smoothing_factor) * ema_decimal;
 
-        let value = new_ema.to_scaled_val().map_err(|e| {
+        let value: u128 = new_ema.to_scaled_val().map_err(|e| {
             msg!("Error when scaling ema value: {e:?}",);
             ScopeError::IntegerOverflow
         })?;
 
-        *current_ema = value;
+        set_current_ema(twap, value);
+
+        let updates_tracker = match ema_type {
+            EmaType::Ema1h => &mut twap.updates_tracker_1h,
+            EmaType::Ema8h => &mut twap.updates_tracker_8h,
+            EmaType::Ema24h => &mut twap.updates_tracker_24h,
+            EmaType::Ema7d => &mut twap.updates_tracker_7d,
+        };
 
         let mut tracker: EmaTracker = (*updates_tracker).into();
         tracker.update_tracker(

@@ -19,26 +19,53 @@ use crate::{warn, ScopeError, ScopeResult};
 
 pub const SECONDS_PER_HOUR: i64 = 60 * 60;
 
-pub fn account_deserialize<T: AccountDeserialize + Discriminator>(
-    account: &AccountInfo<'_>,
-) -> ScopeResult<T> {
-    let data = account.clone().data.borrow().to_owned();
-    let discriminator = data.get(..8).ok_or_else(|| {
+/// Checks that `data` starts with `T`'s discriminator and returns the discriminator's length.
+fn check_discriminator<T: Discriminator>(account: &AccountInfo, data: &[u8]) -> ScopeResult<usize> {
+    let disc_len = T::DISCRIMINATOR.len();
+    let disc_bytes = data.get(..disc_len).ok_or_else(|| {
         warn!(
             "Account {:?} does not have enough bytes to be deserialized",
             account.key()
         );
         ScopeError::UnableToDeserializeAccount
     })?;
-    if discriminator != T::discriminator() {
+    if disc_bytes != T::DISCRIMINATOR {
         warn!(
             "Expected discriminator for account {:?} ({:?}) is different from received {:?}",
             account.key(),
-            T::discriminator(),
-            discriminator
+            T::DISCRIMINATOR,
+            disc_bytes
         );
         return Err(ScopeError::InvalidAccountDiscriminator);
     }
+    Ok(disc_len)
+}
+
+/// The range of a zero-copy `T` in an account's data, after its discriminator. An error, not a panic, when the
+/// account doesn't start with `T`'s discriminator or is too short to hold a `T`.
+fn zero_copy_body<T: Discriminator>(
+    account: &AccountInfo,
+    data: &[u8],
+) -> ScopeResult<std::ops::Range<usize>> {
+    let start = check_discriminator::<T>(account, data)?;
+    let end = start + std::mem::size_of::<T>();
+    if data.len() < end {
+        warn!(
+            "Account {:?} is {} bytes, too short for {} bytes",
+            account.key(),
+            data.len(),
+            end
+        );
+        return Err(ScopeError::UnableToDeserializeAccount);
+    }
+    Ok(start..end)
+}
+
+pub fn account_deserialize<T: AccountDeserialize + Discriminator>(
+    account: &AccountInfo<'_>,
+) -> ScopeResult<T> {
+    let data = account.clone().data.borrow().to_owned();
+    check_discriminator::<T>(account, &data)?;
 
     let mut data: &[u8] = &data;
     let user: T = T::try_deserialize(&mut data).map_err(|_| {
@@ -53,51 +80,17 @@ pub fn zero_copy_deserialize<'info, T: bytemuck::AnyBitPattern + Discriminator>(
     account: &'info AccountInfo,
 ) -> ScopeResult<Ref<'info, T>> {
     let data = account.data.try_borrow().unwrap();
-
-    let disc_bytes = data.get(..8).ok_or_else(|| {
-        warn!(
-            "Account {:?} does not have enough bytes to be deserialized",
-            account.key()
-        );
-        ScopeError::UnableToDeserializeAccount
-    })?;
-    if disc_bytes != T::discriminator() {
-        warn!(
-            "Expected discriminator for account {:?} ({:?}) is different from received {:?}",
-            account.key(),
-            T::discriminator(),
-            disc_bytes
-        );
-        return Err(ScopeError::InvalidAccountDiscriminator);
-    }
-    let end = std::mem::size_of::<T>() + 8;
-    Ok(Ref::map(data, |data| bytemuck::from_bytes(&data[8..end])))
+    let body = zero_copy_body::<T>(account, &data)?;
+    Ok(Ref::map(data, |data| bytemuck::from_bytes(&data[body])))
 }
 
 pub fn zero_copy_deserialize_mut<'info, T: bytemuck::Pod + Discriminator>(
     account: &'info AccountInfo,
 ) -> ScopeResult<RefMut<'info, T>> {
     let data = account.data.try_borrow_mut().unwrap();
-
-    let disc_bytes = data.get(..8).ok_or_else(|| {
-        warn!(
-            "Account {:?} does not have enough bytes to be deserialized",
-            account.key()
-        );
-        ScopeError::UnableToDeserializeAccount
-    })?;
-    if disc_bytes != T::discriminator() {
-        warn!(
-            "Expected discriminator for account {:?} ({:?}) is different from received {:?}",
-            account.key(),
-            T::discriminator(),
-            disc_bytes
-        );
-        return Err(ScopeError::InvalidAccountDiscriminator);
-    }
-    let end = std::mem::size_of::<T>() + 8;
+    let body = zero_copy_body::<T>(account, &data)?;
     Ok(RefMut::map(data, |data| {
-        bytemuck::from_bytes_mut(&mut data[8..end])
+        bytemuck::from_bytes_mut(&mut data[body])
     }))
 }
 

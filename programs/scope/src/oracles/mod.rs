@@ -40,7 +40,7 @@ use crate::{
     warn, ScopeError,
 };
 
-pub fn check_context<T>(ctx: &Context<T>) -> Result<()> {
+pub fn check_context<T: anchor_lang::Bumps>(ctx: &Context<T>) -> Result<()> {
     //make sure there are no extra accounts
     if !ctx.remaining_accounts.is_empty() {
         return err!(ScopeError::UnexpectedAccount);
@@ -131,19 +131,16 @@ pub enum PriceRefreshOutcome {
 /// If needed the `extra_accounts` will be extracted from the provided iterator and checked
 /// with the data contained in the `base_account`
 #[allow(clippy::too_many_arguments)]
-pub fn get_non_zero_price<'a, 'b>(
+pub fn get_non_zero_price<'a>(
     price_type: OracleType,
-    base_account: &AccountInfo<'a>,
-    extra_accounts: &mut impl Iterator<Item = &'b AccountInfo<'a>>,
+    base_account: &'a AccountInfo<'a>,
+    extra_accounts: &mut impl Iterator<Item = &'a AccountInfo<'a>>,
     clock: &Clock,
     oracle_twaps: &OracleTwaps,
     oracle_mappings: &OracleMappings,
     oracle_prices: &AccountLoader<OraclePrices>,
     index: usize,
-) -> crate::Result<PriceRefreshOutcome>
-where
-    'a: 'b,
-{
+) -> crate::Result<PriceRefreshOutcome> {
     let price = match price_type {
         OracleType::SplStake => spl_stake::get_price(base_account, clock),
         OracleType::MsolStake => msol_stake::get_price(base_account, clock).map_err(Into::into),
@@ -190,9 +187,7 @@ where
                 ..Default::default()
             })
         }
-        OracleType::JitoRestaking => {
-            jito_restaking::get_price(base_account, clock).map_err(Into::into)
-        }
+        OracleType::JitoRestaking => jito_restaking::get_price(base_account, clock),
         OracleType::Chainlink
         | OracleType::ChainlinkRWA
         | OracleType::ChainlinkNAV
@@ -248,7 +243,6 @@ where
             let oracle_prices = oracle_prices.load()?;
             let dated_price = oracle_prices.prices[index];
             securitize::get_sacred_price(base_account, &dated_price, clock, extra_accounts)
-                .map_err(Into::into)
         }
         OracleType::Unused
         | OracleType::DeprecatedPlaceholder1
@@ -318,9 +312,9 @@ where
 /// given oracle type.
 ///
 /// This function shall be called before update of oracle mappings
-pub fn validate_oracle_cfg(
+pub fn validate_oracle_cfg<'a>(
     price_type: OracleType,
-    price_account: Option<&AccountInfo>,
+    price_account: Option<&'a AccountInfo<'a>>,
     generic_data: &[u8; 20],
     clock: &Clock,
     entry_id: u16,
@@ -375,7 +369,7 @@ pub fn validate_oracle_cfg(
             most_recent_of::validate_mapping_cfg(price_account, generic_data, entry_id)
                 .map_err(Into::into)
         }
-        OracleType::RedStone => redstone::validate_price_account(price_account).map_err(Into::into),
+        OracleType::RedStone => redstone::validate_price_account(price_account),
         OracleType::PythLazer => {
             pyth_lazer::validate_mapping_cfg(price_account, generic_data).map_err(Into::into)
         }

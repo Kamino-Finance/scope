@@ -11,11 +11,15 @@ mod handlers;
 // Local use
 use std::convert::TryInto;
 
-pub use anchor_lang;
+pub use ::anchor_lang;
 use anchor_lang::prelude::*;
+pub use chainlink_streams_report;
 use handlers::*;
 pub use num_enum;
 use program_id::PROGRAM_ID;
+pub use pyth_lazer_protocol;
+pub use pyth_lazer_solana_contract;
+pub use raydium_amm_v3;
 pub use whirlpool;
 
 pub use crate::{
@@ -48,14 +52,14 @@ pub mod scope {
     /// be refreshed in its own single-entry call, not batched with other tokens — a CPI failure
     /// aborts the whole transaction and cannot be skipped per-entry.
     pub fn refresh_price_list<'info>(
-        ctx: Context<'_, '_, '_, 'info, RefreshList<'info>>,
+        ctx: Context<'info, RefreshList<'info>>,
         tokens: Vec<u16>,
     ) -> Result<()> {
         handler_refresh_prices::refresh_price_list(ctx, &tokens)
     }
 
     pub fn refresh_chainlink_price<'info>(
-        ctx: Context<'_, '_, '_, 'info, RefreshChainlinkPrice<'info>>,
+        ctx: Context<'info, RefreshChainlinkPrice<'info>>,
         token: u16,
         serialized_chainlink_report: Vec<u8>,
     ) -> Result<()> {
@@ -69,7 +73,7 @@ pub mod scope {
     /// IMPORTANT: we assume the tokens passed in to this ix are in the same order in which
     /// they are found in the message payload. Thus, we rely on the client to do this work
     pub fn refresh_pyth_lazer_price<'info>(
-        ctx: Context<'_, '_, '_, 'info, RefreshPythLazerPrice<'info>>,
+        ctx: Context<'info, RefreshPythLazerPrice<'info>>,
         tokens: Vec<u16>,
         serialized_pyth_message: Vec<u8>,
         ed25519_instruction_index: u16,
@@ -184,4 +188,29 @@ pub mod scope {
     ) -> Result<()> {
         handler_set_resume_authority::process(ctx, new_resume_authority, feed_name)
     }
+
+    /// Puts in the IDL the types scope-sdk reads from an entry's generic data, which no other
+    /// instruction or account reaches. Only in the IDL build: the deployed program doesn't have it.
+    #[cfg(feature = "idl-build")]
+    #[allow(clippy::too_many_arguments)]
+    pub fn idl_missing_types(
+        _ctx: Context<IdlMissingTypes>,
+        _capped_floored_data: oracles::capped_floored::CappedFlooredData,
+        _capped_most_recent_of_data: oracles::capped_most_recent_of::CappedMostRecentOfData,
+        _chainlink_x_price_data: oracles::chainlink::ChainlinkXPriceData,
+        _condition: oracles::conditional::Condition,
+        _conditional_data: oracles::conditional::ConditionalData,
+        _ema_type: states::EmaType,
+        _most_recent_of_data: oracles::most_recent_of::MostRecentOfData,
+        _multiplication_chain_data: oracles::multiplication_chain::MultiplicationChainData,
+        _pyth_lazer_data: oracles::pyth_lazer::PythLazerData,
+        _pyth_lazer_ema_ref_data: oracles::pyth_lazer::PythLazerEmaRefData,
+        _token_2022_multiplier_stored_data: oracles::token_2022_multiplier::Token2022MultiplierStoredData,
+    ) -> Result<()> {
+        unreachable!("This should never be called")
+    }
 }
+
+#[cfg(feature = "idl-build")]
+#[derive(Accounts)]
+pub struct IdlMissingTypes {}

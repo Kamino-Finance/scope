@@ -19,6 +19,7 @@ use crate::errors::{ScopeError, ScopeResult};
     Debug,
 )]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[borsh(use_discriminant = false)]
 #[repr(u8)]
 pub enum OracleType {
     /// Deprecated (formerly Pyth)

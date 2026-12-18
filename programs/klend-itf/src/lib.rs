@@ -51,5 +51,5 @@ pub struct RefreshReservesBatch {}
 #[derive(Accounts)]
 pub struct CalculateCtokenExchangeRate<'info> {
     /// CHECK: interface only; the klend reserve to read the exchange rate from.
-    pub reserve: AccountInfo<'info>,
+    pub reserve: UncheckedAccount<'info>,
 }

@@ -3,7 +3,7 @@ use anchor_spl::token_interface::{Mint, TokenAccount};
 
 use crate::{warn, DatedPrice, Price, ScopeError, ScopeResult};
 
-fn parse_token_account(account_info: &AccountInfo) -> ScopeResult<TokenAccount> {
+fn parse_token_account<'a>(account_info: &'a AccountInfo<'a>) -> ScopeResult<TokenAccount> {
     // Use InterfaceAccount::try_from for owner check + deserialization,
     // then extract the inner TokenAccount
     let interface_account =
@@ -14,7 +14,7 @@ fn parse_token_account(account_info: &AccountInfo) -> ScopeResult<TokenAccount> 
     Ok(interface_account.into_inner())
 }
 
-fn parse_mint(account_info: &AccountInfo) -> ScopeResult<Mint> {
+fn parse_mint<'a>(account_info: &'a AccountInfo<'a>) -> ScopeResult<Mint> {
     let interface_account = InterfaceAccount::<Mint>::try_from(account_info).map_err(|_| {
         warn!("Spl Balance Oracle: Failed to parse mint account");
         ScopeError::UnexpectedAccount
@@ -26,14 +26,11 @@ fn parse_mint(account_info: &AccountInfo) -> ScopeResult<Mint> {
 ///
 /// The balance is returned with exp=token_decimals, meaning the value
 /// represents the number of whole tokens when divided by 10^exp.
-pub fn get_price<'a, 'b>(
-    token_account_info: &AccountInfo,
+pub fn get_price<'a>(
+    token_account_info: &'a AccountInfo<'a>,
     clock: &Clock,
-    extra_accounts: &mut impl Iterator<Item = &'b AccountInfo<'a>>,
-) -> Result<DatedPrice>
-where
-    'a: 'b,
-{
+    extra_accounts: &mut impl Iterator<Item = &'a AccountInfo<'a>>,
+) -> Result<DatedPrice> {
     let token_account = parse_token_account(token_account_info)?;
 
     if token_account.is_frozen() {
@@ -95,7 +92,7 @@ where
     })
 }
 
-pub fn validate_account(token_account: Option<&AccountInfo>) -> Result<()> {
+pub fn validate_account<'a>(token_account: Option<&'a AccountInfo<'a>>) -> Result<()> {
     let Some(token_account) = token_account else {
         warn!("No token account provided for SplBalance oracle");
         return err!(ScopeError::ExpectedPriceAccount);

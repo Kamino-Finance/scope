@@ -9,7 +9,7 @@ use crate::{ScopeError, ScopeResult, MAX_ENTRIES_U16};
 /// - The entry's own index must not appear (the entry would read its own stored output).
 pub fn validate_source_entries(entries: &[u16], own_index: u16) -> ScopeResult<()> {
     // At least one valid entry is required
-    if entries.first().map_or(true, |&e| e >= MAX_ENTRIES_U16) {
+    if entries.first().is_none_or(|&e| e >= MAX_ENTRIES_U16) {
         return Err(ScopeError::OracleConfigInvalidSourceIndices);
     }
 

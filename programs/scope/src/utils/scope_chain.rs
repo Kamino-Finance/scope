@@ -168,11 +168,7 @@ pub struct ScopeChainAccount {
 }
 
 impl Discriminator for ScopeChainAccount {
-    const DISCRIMINATOR: [u8; 8] = [180, 51, 138, 247, 240, 173, 119, 79];
-
-    fn discriminator() -> [u8; 8] {
-        Self::DISCRIMINATOR
-    }
+    const DISCRIMINATOR: &'static [u8] = &[180, 51, 138, 247, 240, 173, 119, 79];
 }
 
 impl ScopeChainAccount {
@@ -267,7 +263,7 @@ pub fn get_price_from_chain(
     let exp = price_chain
         .iter()
         .filter_map(|&opt| opt.map(|price| price.price.exp))
-        .last()
+        .next_back()
         .unwrap(); // chain is never empty here by construction
 
     // Compute token value by multiplying all value of the chain

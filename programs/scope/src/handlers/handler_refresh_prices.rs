@@ -25,12 +25,12 @@ pub struct RefreshList<'info> {
     pub oracle_twaps: AccountLoader<'info, OracleTwaps>,
     /// CHECK: Sysvar fixed address
     #[account(address = SYSVAR_INSTRUCTIONS_ID)]
-    pub instruction_sysvar_account_info: AccountInfo<'info>,
+    pub instruction_sysvar_account_info: UncheckedAccount<'info>,
     // Note: use remaining accounts as price accounts
 }
 
 pub fn refresh_price_list<'info>(
-    ctx: Context<'_, '_, '_, 'info, RefreshList<'info>>,
+    ctx: Context<'info, RefreshList<'info>>,
     tokens: &[u16],
 ) -> Result<()> {
     check_execution_ctx(&ctx.accounts.instruction_sysvar_account_info)?;

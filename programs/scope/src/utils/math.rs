@@ -7,6 +7,9 @@ use solana_program::clock;
 
 use crate::{utils::consts::FULL_BPS, Price, ScopeError, ScopeResult};
 
+// solana-clock 4 changed the constant to 300; the conversions below keep the 400 ms of solana-clock 3.
+static_assertions::const_assert_eq!(clock::DEFAULT_MS_PER_SLOT, 400);
+
 /// Transform sqrt price to normal price scaled by 2^64
 fn sqrt_price_to_x64_price(sqrt_price: u128, decimals_a: u8, decimals_b: u8) -> U192 {
     let sqrt_price = U256::from(sqrt_price);
@@ -264,10 +267,9 @@ pub fn slots_to_secs(slots: u64) -> u64 {
 // fresher than the timestamp implies. With 400ms slots, 1s ⇒ 3 elapsed slots
 // (rounded up from 2.5), not 2.
 pub fn saturating_secs_to_slots(secs: u64) -> u64 {
-    // Manual ceil division (`u128::div_ceil` is unstable on the on-chain toolchain).
     let ms = u128::from(secs) * 1000;
     let ms_per_slot = u128::from(clock::DEFAULT_MS_PER_SLOT);
-    let slots = (ms + ms_per_slot - 1) / ms_per_slot;
+    let slots = ms.div_ceil(ms_per_slot);
     u64::try_from(slots).unwrap_or(u64::MAX) // there is no `saturating_cast()` in std
 }
 
