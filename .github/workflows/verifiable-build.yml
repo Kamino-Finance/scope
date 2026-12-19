@@ -35,7 +35,7 @@ jobs:
         id: solana-verify-cache
         with:
           path: ~/.cargo/bin/solana-verify
-          key: solana-verify-0.5.2-${{ runner.os }}-${{ runner.arch }}
+          key: solana-verify-0.6.1-${{ runner.os }}-${{ runner.arch }}
       - name: Install essentials
         if: steps.solana-verify-cache.outputs.cache-hit != 'true'
         run: |
@@ -46,7 +46,7 @@ jobs:
         if: steps.solana-verify-cache.outputs.cache-hit != 'true'
       - name: Install solana-verify
         if: steps.solana-verify-cache.outputs.cache-hit != 'true'
-        run: cargo install --locked solana-verify --version 0.5.2
+        run: cargo install --locked solana-verify --version 0.6.1
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       # Only PRs reuse the build output: master builds from scratch, and saves the cache for the PRs
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -55,7 +55,7 @@ jobs:
           path: target
           key: sbf-target-${{ hashFiles('Cargo.lock') }}
           restore-keys: sbf-target-
-      # The Agave 4.3.2 image, by digest: solana-verify has no image for Solana 4.3.2 in its map yet
+      # The Agave 4.3.2 image, by digest: no solana-verify release (0.6.1 included) maps Solana 4.3.2 to an image yet
       - name: Build with solana-verify
         run: solana-verify build --library-name scope --base-image solanafoundation/solana-verifiable-build@sha256:c4af3f46594d74759cf6bb0cc0565ec46a1b6abd66272a5bc969601947df4a3a
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
