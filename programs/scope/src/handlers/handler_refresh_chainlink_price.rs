@@ -38,23 +38,23 @@ pub struct RefreshChainlinkPrice<'info> {
     /// This account must match the PDA derived from the verifier program.
     /// CHECK: The account is validated by the verifier program.
     #[account(address = VERIFIER_CONFIG_PUBKEY)]
-    pub verifier_account: AccountInfo<'info>,
+    pub verifier_account: UncheckedAccount<'info>,
 
     /// The Access Controller Account
     /// CHECK: The account structure is validated by the verifier program.
     #[account(address = ACCESS_CONTROLLER_PUBKEY)]
-    pub access_controller: AccountInfo<'info>,
+    pub access_controller: UncheckedAccount<'info>,
     /// The Config Account is a PDA derived from a signed report
     /// CHECK: The account is validated by the verifier program.
     pub config_account: UncheckedAccount<'info>,
     /// The Verifier Program ID specifies the target Chainlink Data Streams Verifier Program.
     /// CHECK: The program ID is validated by the verifier program.
     #[account(address = VERIFIER_PROGRAM_ID)]
-    pub verifier_program_id: AccountInfo<'info>,
+    pub verifier_program_id: UncheckedAccount<'info>,
 }
 
 pub fn refresh_chainlink_price<'info>(
-    ctx: Context<'_, '_, '_, 'info, RefreshChainlinkPrice<'info>>,
+    ctx: Context<'info, RefreshChainlinkPrice<'info>>,
     token: u16,
     serialized_chainlink_report: Vec<u8>,
 ) -> Result<()> {

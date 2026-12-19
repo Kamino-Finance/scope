@@ -1,5 +1,4 @@
-use anchor_lang::prelude::Pubkey;
-use solana_program::pubkey;
+use anchor_lang::prelude::{pubkey, Pubkey};
 
 #[cfg(all(feature = "mainnet", feature = "localnet"))]
 compile_error!("'mainnet' and 'localnet' features are mutually exclusive");

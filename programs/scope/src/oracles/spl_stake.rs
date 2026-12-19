@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use solana_program::borsh0_10::try_from_slice_unchecked;
+use solana_program::borsh1::try_from_slice_unchecked;
 
 use self::spl_stake_pool::StakePool;
 use crate::{utils::SECONDS_PER_HOUR, warn, DatedPrice, Price, Result, ScopeError};
@@ -46,9 +46,8 @@ pub fn get_price(
         e
     })?;
 
-    let value = scaled_rate(&stake_pool).map_err(|e| {
+    let value = scaled_rate(&stake_pool).inspect_err(|_| {
         warn!("Overflow while scaling stake rate");
-        e
     })?;
 
     let price = Price {
@@ -99,17 +98,18 @@ fn check_fees(stake_pool: &StakePool) -> Result<()> {
 mod spl_stake_pool {
     use std::fmt::Display;
 
-    use anchor_lang::prelude::borsh::BorshSchema;
-    use solana_program::stake::state::Lockup;
+    use borsh::{BorshDeserialize, BorshSerialize};
+    use solana_stake_interface::state::Lockup;
 
     use super::*;
 
     /// Wrapper type that "counts down" epochs, which is Borsh-compatible with the
     /// native `Option`
     #[repr(C)]
-    #[derive(Clone, Copy, Debug, PartialEq, AnchorSerialize, AnchorDeserialize, BorshSchema)]
+    #[derive(Clone, Copy, Debug, Default, PartialEq, BorshSerialize, BorshDeserialize)]
     pub(crate) enum FutureEpoch<T> {
         /// Nothing is set
+        #[default]
         None,
         /// Value is ready after the next epoch boundary
         One(T),
@@ -117,14 +117,8 @@ mod spl_stake_pool {
         Two(T),
     }
 
-    impl<T> Default for FutureEpoch<T> {
-        fn default() -> Self {
-            Self::None
-        }
-    }
-
     /// Enum representing the account type managed by the program
-    #[derive(Clone, Debug, Default, PartialEq, AnchorDeserialize, AnchorSerialize, BorshSchema)]
+    #[derive(Clone, Debug, Default, PartialEq, BorshDeserialize, BorshSerialize)]
     pub(crate) enum AccountType {
         /// If the account has not been initialized, the enum will be 0
         #[default]
@@ -136,7 +130,7 @@ mod spl_stake_pool {
     }
 
     #[repr(C)]
-    #[derive(Clone, Copy, Debug, Default, AnchorSerialize, AnchorDeserialize, BorshSchema)]
+    #[derive(Clone, Copy, Debug, Default, BorshSerialize, BorshDeserialize)]
     pub(crate) struct Fee {
         /// denominator of the fee ratio
         pub denominator: u64,
@@ -174,28 +168,9 @@ mod spl_stake_pool {
         }
     }
 
-    /// The type of fees that can be set on the stake pool
-    #[derive(Clone, Debug, PartialEq, AnchorDeserialize, AnchorSerialize, BorshSchema)]
-    pub(crate) enum FeeType {
-        /// Referral fees for SOL deposits
-        SolReferral(u8),
-        /// Referral fees for stake deposits
-        StakeReferral(u8),
-        /// Management fee paid per epoch
-        Epoch(Fee),
-        /// Stake withdrawal fee
-        StakeWithdrawal(Fee),
-        /// Deposit fee for SOL deposits
-        SolDeposit(Fee),
-        /// Deposit fee for stake deposits
-        StakeDeposit(Fee),
-        /// SOL withdrawal fee
-        SolWithdrawal(Fee),
-    }
-
     /// Initialized program details.
     #[repr(C)]
-    #[derive(Clone, Debug, Default, PartialEq, AnchorDeserialize, AnchorSerialize, BorshSchema)]
+    #[derive(Clone, Debug, Default, PartialEq, BorshDeserialize, BorshSerialize)]
     pub(crate) struct StakePool {
         /// Account type, must be StakePool currently
         pub account_type: AccountType,

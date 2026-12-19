@@ -15,4 +15,4 @@ test-bpf = []
 debug = []
 
 [dependencies]
-anchor-lang = "0.28.0"
+anchor-lang.workspace = true

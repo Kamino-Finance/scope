@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use borsh::{BorshDeserialize, BorshSerialize};
 
 use crate::MAX_ENTRIES;
 
@@ -8,7 +9,7 @@ pub struct TokenMetadatas {
 }
 
 #[zero_copy]
-#[derive(AnchorSerialize, AnchorDeserialize, PartialEq, Eq, Default)]
+#[derive(BorshSerialize, BorshDeserialize, PartialEq, Eq, Default)]
 pub struct TokenMetadata {
     pub name: [u8; 32],
     pub max_age_price_slots: u64,

@@ -239,14 +239,13 @@ pub fn validate_payload_data_for_token(
             u32::from(*expected_exponent),
             *bid_ask_spread_factor,
         )
-        .map_err(|e| {
+        .inspect_err(|_| {
             warn!(
                 "PythLazer provided a price '{}' with bid '{best_bid_price}' and ask \
                 '{best_ask_price}' not fitting the configured '{bid_ask_spread_factor}' \
                 bid/ask spread factor",
                 new_price.value,
             );
-            e
         })?;
     }
 
@@ -263,13 +262,12 @@ pub fn validate_payload_data_for_token(
             u32::from(*expected_exponent),
             *price_confidence_factor,
         )
-        .map_err(|e| {
+        .inspect_err(|_| {
             warn!(
                 "PythLazer provided a price '{}' with confidence '{confidence_value}' not fitting \
                 the configured '{price_confidence_factor}' price confidence factor",
                 new_price.value,
             );
-            e
         })?;
     }
 

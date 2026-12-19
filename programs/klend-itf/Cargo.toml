@@ -11,8 +11,11 @@ name = "klend_itf"
 [features]
 no-entrypoint = []
 staging = []
+cpi = ["no-entrypoint"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+no-log-ix-name = []
 
 [dependencies]
-anchor-lang = "0.28.0"
-bytemuck = { version = "1.4.0", features = ["min_const_generics"] }
-static_assertions = "1.1.0"
+anchor-lang.workspace = true
+bytemuck = { workspace = true, features = ["min_const_generics"] }
+static_assertions.workspace = true

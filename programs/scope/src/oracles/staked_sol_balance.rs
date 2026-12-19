@@ -1,20 +1,18 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::spl_token::native_mint::DECIMALS as SOL_DECIMALS;
-use solana_program::{
-    borsh0_10::try_from_slice_unchecked,
-    stake::{self, state::StakeState},
-};
+use solana_program::borsh1::try_from_slice_unchecked;
+use solana_stake_interface::{self as stake, state::StakeStateV2};
 
 use crate::{warn, DatedPrice, Price, ScopeError, ScopeResult};
 
-fn parse_stake_account(account_info: &AccountInfo) -> ScopeResult<StakeState> {
+fn parse_stake_account(account_info: &AccountInfo) -> ScopeResult<StakeStateV2> {
     // Validate account owner is the stake program
     if account_info.owner != &stake::program::ID {
         warn!("Staked Sol Balance Oracle: Account owner is not the stake program");
         return Err(ScopeError::UnexpectedAccount);
     }
-    let stake_state =
-        try_from_slice_unchecked::<StakeState>(&account_info.data.borrow()).map_err(|_| {
+    let stake_state = try_from_slice_unchecked::<StakeStateV2>(&account_info.data.borrow())
+        .map_err(|_| {
             warn!("Staked Sol Balance Oracle: Failed to deserialize stake state");
             ScopeError::UnexpectedAccount
         })?;
@@ -24,7 +22,7 @@ fn parse_stake_account(account_info: &AccountInfo) -> ScopeResult<StakeState> {
 fn validate_stake_account(account_info: &AccountInfo) -> ScopeResult<()> {
     let stake_state = parse_stake_account(account_info)?;
     match stake_state {
-        StakeState::Stake(_, stake) => {
+        StakeStateV2::Stake(_, stake, _) => {
             if stake.delegation.deactivation_epoch != u64::MAX {
                 warn!("Staked Sol Balance Oracle: Stake account is deactivating");
                 return Err(ScopeError::UnexpectedAccount);
@@ -47,7 +45,7 @@ fn validate_stake_account(account_info: &AccountInfo) -> ScopeResult<()> {
 pub fn get_price(stake_account_info: &AccountInfo, clock: &Clock) -> Result<DatedPrice> {
     let stake_state = parse_stake_account(stake_account_info)?;
     let staked_lamports = match stake_state {
-        StakeState::Stake(_, stake) => {
+        StakeStateV2::Stake(_, stake, _) => {
             if stake.delegation.deactivation_epoch != u64::MAX {
                 warn!("Staked Sol Balance Oracle: Stake account is deactivating");
                 return Err(ScopeError::PriceNotValid.into());

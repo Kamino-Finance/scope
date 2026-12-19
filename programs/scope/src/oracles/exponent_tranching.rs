@@ -58,6 +58,7 @@ fn read_lp_supplies(market: &AccountInfo) -> ScopeResult<TrancheLpSupplies> {
 
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, AnchorDeserialize, AnchorSerialize)]
+#[borsh(use_discriminant = false)]
 #[repr(u8)]
 pub enum ExponentTrancheSide {
     Senior = 0,

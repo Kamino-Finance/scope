@@ -84,7 +84,7 @@ pub fn process(
             // value that does not survive it, or that lands on zero, matches no report.
             require!(
                 decimal_from_approved_multiplier(approved_multiplier)
-                    .map_or(false, |value| value > Decimal::zero()),
+                    .is_some_and(|value| value > Decimal::zero()),
                 ScopeError::InvalidApprovedMultiplier
             );
 
@@ -114,7 +114,7 @@ pub fn process(
             // The entry publishes the multiplier as its price, so a value that does not convert,
             // or that converts to zero, never resumes it. Subnormals convert to a zero price.
             require!(
-                Price::try_from(approved_multiplier).map_or(false, |price| price.value != 0),
+                Price::try_from(approved_multiplier).is_ok_and(|price| price.value != 0),
                 ScopeError::InvalidApprovedMultiplier
             );
 

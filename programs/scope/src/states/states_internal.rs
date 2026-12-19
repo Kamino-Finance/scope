@@ -35,6 +35,7 @@ static_assertions::const_assert_eq!(0, std::mem::size_of::<super::OraclePrices>(
 static_assertions::const_assert_eq!(ORACLE_TWAPS_SIZE, std::mem::size_of::<super::OracleTwaps>());
 static_assertions::const_assert_eq!(0, std::mem::size_of::<super::OracleTwaps>() % 8);
 static_assertions::const_assert_eq!(std::mem::size_of::<TwapEnabledBitmask>(), 1);
+static_assertions::const_assert_eq!(std::mem::align_of::<EmaTwap>(), 8);
 
 // --- OracleMappings static assertions ---
 static_assertions::const_assert_eq!(
@@ -57,10 +58,10 @@ static_assertions::const_assert_eq!(
 impl EmaTwap {
     pub fn as_dated_price(&self, ema_type: EmaType) -> ScopeResult<DatedPrice> {
         let ema_to_use = match ema_type {
-            EmaType::Ema1h => self.current_ema_1h,
-            EmaType::Ema8h => self.current_ema_8h,
-            EmaType::Ema24h => self.current_ema_24h,
-            EmaType::Ema7d => self.current_ema_7d,
+            EmaType::Ema1h => self.current_ema_1h(),
+            EmaType::Ema8h => self.current_ema_8h(),
+            EmaType::Ema24h => self.current_ema_24h(),
+            EmaType::Ema7d => self.current_ema_7d(),
         };
         Ok(DatedPrice {
             price: Decimal::from_scaled_val(ema_to_use).try_into()?,
@@ -81,7 +82,7 @@ pub struct DebugPrintMappingEntry<'a> {
 }
 
 impl OracleMappings {
-    pub fn to_debug_print_entry(&self, entry_id: usize) -> DebugPrintMappingEntry {
+    pub fn to_debug_print_entry(&self, entry_id: usize) -> DebugPrintMappingEntry<'_> {
         DebugPrintMappingEntry {
             entry_id,
             entry_updates: self,

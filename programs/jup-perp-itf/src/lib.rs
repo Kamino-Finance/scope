@@ -39,7 +39,7 @@ pub struct GetAssetsUnderManagement<'info> {
     // H4ND9aYttUVLFmNypZqLjZ52FYiGvdEB45GmwNoKEjTj
     /// CHECK: don't care this is just an interface
     #[account()]
-    pub perpetuals: AccountInfo<'info>,
+    pub perpetuals: UncheckedAccount<'info>,
 
     /// CHECK: don't care this is just an interface
     #[account()]

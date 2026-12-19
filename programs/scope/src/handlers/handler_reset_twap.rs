@@ -17,7 +17,7 @@ pub struct ResetTwap<'info> {
     pub oracle_twaps: AccountLoader<'info, OracleTwaps>,
     /// CHECK: Sysvar fixed address
     #[account(address = SYSVAR_INSTRUCTIONS_ID)]
-    pub instruction_sysvar_account_info: AccountInfo<'info>,
+    pub instruction_sysvar_account_info: UncheckedAccount<'info>,
 }
 
 pub fn process(ctx: Context<ResetTwap>, token: usize, _: String) -> Result<()> {

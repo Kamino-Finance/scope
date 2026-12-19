@@ -70,6 +70,7 @@ pub enum ReportDataMarketStatus {
     Default,
 )]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[borsh(use_discriminant = false)]
 #[repr(u8)]
 pub enum MarketStatusBehavior {
     #[default]
@@ -336,12 +337,11 @@ pub fn update_price_v3(
 
     let confidence_factor: u32 =
         AnchorDeserialize::try_from_slice(&mapping_generic_data[..4]).unwrap();
-    check_confidence_interval_decimal(price_dec, spread, confidence_factor).map_err(|e| {
+    check_confidence_interval_decimal(price_dec, spread, confidence_factor).inspect_err(|_| {
         warn!(
             "Chainlink provided a price '{price_dec}' with bid '{bid_dec}' and ask\
          '{ask_dec}' not fitting the configured '{confidence_factor}' confidence factor",
         );
-        e
     })?;
 
     let price: Price = price_dec.try_into()?;
@@ -567,7 +567,7 @@ pub fn update_price_v10(
         && !existing_price_data.suspended
         && existing_price_data.activation_date_time > 0)
         .then_some(existing_price_data.activation_date_time);
-    let period_is_over = period_started.map_or(false, |started| {
+    let period_is_over = period_started.is_some_and(|started| {
         u64::from(now.saturating_sub(started)) >= AUTO_APPROVAL_ANCHOR_PERIOD_S
     });
 
@@ -987,7 +987,7 @@ pub mod chainlink_streams_itf {
         instruction_data.extend_from_slice(&VERIFY_DISCRIMINATOR);
 
         let params = VerifyParams { signed_report };
-        let param_data = params.try_to_vec().unwrap();
+        let param_data = borsh::to_vec(&params).unwrap();
         instruction_data.extend_from_slice(&param_data);
 
         Instruction {

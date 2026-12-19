@@ -13,8 +13,9 @@ no-entrypoint = []
 cpi = ["no-entrypoint"]
 test-bpf = []
 debug = []
+anchor-debug = ["anchor-lang/anchor-debug"]
 
 [dependencies]
-anchor-lang = "0.28.0"
-decimal-wad = "0.1.9"
-bytemuck = { version = "1.4.0", features = ["derive", "min_const_generics"] }
+anchor-lang.workspace = true
+decimal-wad.workspace = true
+bytemuck = { workspace = true, features = ["derive", "min_const_generics"] }

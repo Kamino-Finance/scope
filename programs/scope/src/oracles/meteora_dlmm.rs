@@ -70,9 +70,8 @@ where
         (U192::one() << 128) / q64x64_price
     };
 
-    let lamport_price = math::q64x64_price_to_price(q64x64_price).map_err(|e| {
+    let lamport_price = math::q64x64_price_to_price(q64x64_price).inspect_err(|e| {
         warn!("Error while computing the price of the tokens in the pool: {e:?}",);
-        e
     })?;
     let (src_token_decimals, dst_token_decimals) = if a_to_b {
         (mint_a_decimals, mint_b_decimals)
