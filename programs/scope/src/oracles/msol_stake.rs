@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use solana_program::borsh0_10::try_from_slice_unchecked;
+use solana_program::borsh1::try_from_slice_unchecked;
 
 use self::msol_stake_pool::State;
 use crate::{warn, DatedPrice, Price, ScopeError, ScopeResult};
@@ -17,9 +17,8 @@ pub fn get_price(
             ScopeError::UnexpectedAccount
         })?;
 
-    let value = scaled_rate(&stake_pool).map_err(|e| {
+    let value = scaled_rate(&stake_pool).inspect_err(|e| {
         warn!("Error while calculating the scaled rate: {:?}", e);
-        e
     })?;
 
     let price = Price {
@@ -42,8 +41,6 @@ fn scaled_rate(stake_pool: &State) -> ScopeResult<u64> {
 }
 
 mod msol_stake_pool {
-    use anchor_lang::prelude::borsh::BorshSchema;
-
     /// calculate amount*numerator/denominator
     /// as value  = shares * share_price where share_price=total_value/total_shares
     /// or shares = amount_value / share_price where share_price=total_value/total_shares
@@ -102,7 +99,7 @@ mod msol_stake_pool {
         pub liquidity_sol_cap: u64,
     }
 
-    #[derive(Default, Clone, AnchorSerialize, AnchorDeserialize, BorshSchema, Debug)]
+    #[derive(Default, Clone, AnchorSerialize, AnchorDeserialize, Debug)]
     pub struct List {
         pub account: Pubkey,
         pub item_size: u32,

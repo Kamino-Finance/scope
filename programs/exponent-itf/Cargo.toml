@@ -10,7 +10,10 @@ name = "exponent_itf"
 
 [features]
 no-entrypoint = []
+cpi = ["no-entrypoint"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+no-log-ix-name = []
 
 [dependencies]
-anchor-lang = "0.28.0"
-solana-program = "~1.16.18"
+anchor-lang.workspace = true
+solana-program.workspace = true

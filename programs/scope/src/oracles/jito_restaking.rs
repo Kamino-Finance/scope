@@ -191,10 +191,7 @@ pub mod jito_vault_core {
     }
 
     impl Discriminator for Vault {
-        const DISCRIMINATOR: [u8; 8] = [2, 0, 0, 0, 0, 0, 0, 0];
-        fn discriminator() -> [u8; 8] {
-            Self::DISCRIMINATOR
-        }
+        const DISCRIMINATOR: &'static [u8] = &[2, 0, 0, 0, 0, 0, 0, 0];
     }
 
     impl Default for Vault {

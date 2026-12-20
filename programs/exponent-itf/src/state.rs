@@ -128,7 +128,7 @@ impl MarketCpiConfig {
     /// place, skip the dynamic `roles`, and deserialize only the small `get_sy_state` list.
     pub fn from_account_data(data: &[u8]) -> Result<Self, MarketReadError> {
         let body = data
-            .strip_prefix(ExponentTranchingMarket::DISCRIMINATOR.as_slice())
+            .strip_prefix(ExponentTranchingMarket::DISCRIMINATOR)
             .ok_or(MarketReadError::Discriminator)?;
         let pubkey_at = |offset: usize| -> Result<Pubkey, MarketReadError> {
             Ok(Pubkey::new_from_array(
@@ -176,7 +176,7 @@ pub struct TrancheLpSupplies {
 impl TrancheLpSupplies {
     pub fn from_account_data(data: &[u8]) -> Result<Self, MarketReadError> {
         let body = data
-            .strip_prefix(ExponentTranchingMarket::DISCRIMINATOR.as_slice())
+            .strip_prefix(ExponentTranchingMarket::DISCRIMINATOR)
             .ok_or(MarketReadError::Discriminator)?;
         let supply_at = |offset: usize| -> Result<u64, MarketReadError> {
             Ok(u64::from_le_bytes(

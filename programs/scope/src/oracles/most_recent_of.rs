@@ -1,5 +1,3 @@
-use std::u64;
-
 use anchor_lang::prelude::*;
 
 use crate::{

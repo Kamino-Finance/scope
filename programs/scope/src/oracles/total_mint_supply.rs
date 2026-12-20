@@ -17,7 +17,7 @@ fn validate_non_native_mint(account_info: &AccountInfo) -> ScopeResult<()> {
     Ok(())
 }
 
-fn parse_mint(account_info: &AccountInfo) -> ScopeResult<Mint> {
+fn parse_mint<'a>(account_info: &'a AccountInfo<'a>) -> ScopeResult<Mint> {
     validate_non_native_mint(account_info)?;
 
     let interface_account = InterfaceAccount::<Mint>::try_from(account_info).map_err(|_| {
@@ -46,7 +46,7 @@ fn parse_mint(account_info: &AccountInfo) -> ScopeResult<Mint> {
 /// Listing rule: this is a raw observation, not a manipulation-resistant value. Supply can
 /// swing within a bundle (mint, refresh, burn), so entries for tokens whose issuance is
 /// user-triggerable must only be consumed through a TWAP entry, rather than directly.
-pub fn get_price(mint_account_info: &AccountInfo, clock: &Clock) -> Result<DatedPrice> {
+pub fn get_price<'a>(mint_account_info: &'a AccountInfo<'a>, clock: &Clock) -> Result<DatedPrice> {
     let mint = parse_mint(mint_account_info)?;
 
     Ok(DatedPrice {
@@ -61,7 +61,7 @@ pub fn get_price(mint_account_info: &AccountInfo, clock: &Clock) -> Result<Dated
     })
 }
 
-pub fn validate_account(mint_account: Option<&AccountInfo>) -> Result<()> {
+pub fn validate_account<'a>(mint_account: Option<&'a AccountInfo<'a>>) -> Result<()> {
     let Some(mint_account) = mint_account else {
         warn!("Total Mint Supply Oracle: No mint account provided");
         return err!(ScopeError::ExpectedPriceAccount);

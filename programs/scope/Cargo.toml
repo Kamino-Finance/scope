@@ -1,9 +1,11 @@
 [package]
 name = "scope"
-version = "0.45.0"
+version = "0.46.0"
 description = "Scope is Kamino's oracle aggregator"
 repository = "https://github.com/Kamino-Finance/scope"
 edition = "2021"
+# The rustc of platform-tools v1.57, which builds the SBF program.
+rust-version = "1.95"
 license = "BUSL-1.1"
 publish = false
 
@@ -32,43 +34,47 @@ mainnet = []
 # canary-itf selects its id from CLUSTER in its own build.rs, same as klend-itf.
 staging = []
 serde = ["dep:serde"]
+anchor-debug = ["anchor-lang/anchor-debug"]
+custom-heap = []
+custom-panic = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "pod-types/idl-build"]
 
 [dependencies]
-anchor-lang = "0.28.0"
-anchor-spl = "0.28.0"
-solana-program = ">1.16.18"
-bytemuck = { version = "1.4.0", features = ["min_const_generics", "derive"] }
+anchor-lang.workspace = true
+anchor-spl.workspace = true
+borsh.workspace = true
+solana-program = { workspace = true, features = ["borsh"] }
+solana-stake-interface = { workspace = true, features = ["borsh"] }
+bytemuck = { workspace = true, features = ["min_const_generics", "derive"] }
+pod-types.workspace = true
 num_enum = "0.7.0"
 cfg-if = "1.0.0"
 serde = { version = "1.0.136", optional = true }
-strum = { version = "0.27", features = ["derive"] }
-decimal-wad = "0.1.7"
-sha2 = "0.10.0"
-whirlpool = { git = "https://github.com/Kamino-Finance/whirlpools", branch = "anchor/0.28.0", features = [
-    "no-entrypoint",
-    "cpi",
-] }
-raydium-amm-v3 = { git = "https://github.com/raydium-io/raydium-clmm", rev = "cea4d49ef5acc643cb04fb4db96af6d73a5f0a1d", features = [
-    "no-entrypoint",
-    "cpi",
-] }
+strum = { workspace = true, features = ["derive"] }
+decimal-wad.workspace = true
+sha2.workspace = true
+whirlpool = { git = "https://github.com/Kamino-Finance/whirlpools", tag = "kamino-anchor-1.2.2", default-features = false, features = ["no-entrypoint", "cpi"] }
+raydium-amm-v3 = { git = "https://github.com/Kamino-Finance/raydium-clmm-v3", tag = "kamino-anchor-1.2.2", package = "raydium-clmm", features = ["no-entrypoint", "cpi"] }
 jup-perp-itf = { path = "../jup-perp-itf", features = ["cpi"] }
 lb-clmm-itf = { path = "../lb-clmm-itf", features = ["no-entrypoint"] }
 redstone-itf = { path = "../redstone-itf", features = ["no-entrypoint"] }
 canary-itf = { path = "../canary-itf", features = ["no-entrypoint"] }
 adrena-perp-itf = { path = "../adrena-perp-itf", features = ["no-entrypoint"] }
-pyth-lazer-solana-contract = { git = "https://github.com/Kamino-Finance/pyth-lazer-public.git", branch = "lazer_on_anchor_0.28", features = [
-    "no-entrypoint",
-] }
-pyth-lazer-protocol = { git = "https://github.com/Kamino-Finance/pyth-lazer-public.git", branch = "lazer_on_anchor_0.28" }
+pyth-lazer-solana-contract = { workspace = true }
+pyth-lazer-protocol = { workspace = true }
 intbits = "0.2.0"
-static_assertions = "1.1.0"
+static_assertions.workspace = true
 tracing = { version = "0.1.10", optional = true }
 # Chainlink Streams
-chainlink-streams-report = { git = "https://github.com/smartcontractkit/data-streams-sdk.git", package = "chainlink-data-streams-report" }
+chainlink-streams-report.workspace = true
 num-bigint = "0.4"
 securitize-itf = { path = "../securitize-itf", features = ["no-entrypoint"] }
 flashtrade-perp-itf = { path = "../flashtrade-perp-itf", features = ["no-entrypoint"] }
 klend-itf = { path = "../klend-itf", features = ["no-entrypoint"] }
 exponent-itf = { path = "../exponent-itf", features = ["no-entrypoint"] }
 num-traits = "0.2.15"
+
+# The host rustc does not know the SBF target's `target_os = "solana"`.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

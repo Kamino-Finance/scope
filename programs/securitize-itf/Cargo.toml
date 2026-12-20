@@ -15,4 +15,4 @@ no-entrypoint = []
 test-bpf = []
 
 [dependencies]
-anchor-lang = "0.28.0"
+anchor-lang.workspace = true

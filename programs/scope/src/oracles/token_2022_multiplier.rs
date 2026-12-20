@@ -241,9 +241,8 @@ pub fn get_price(
 
     // On a suspended entry the timestamp is the switch it suspended on, not a period start.
     let period_started = stored_data.timestamp.filter(|_| !stored_data.suspended);
-    let period_is_over = period_started.map_or(false, |started| {
-        now.saturating_sub(started) >= AUTO_APPROVAL_ANCHOR_PERIOD_S
-    });
+    let period_is_over = period_started
+        .is_some_and(|started| now.saturating_sub(started) >= AUTO_APPROVAL_ANCHOR_PERIOD_S);
 
     // The reference this refresh leaves behind. It rotates onto the multiplier in effect once the
     // period is over, and only onto one the current reference approves.

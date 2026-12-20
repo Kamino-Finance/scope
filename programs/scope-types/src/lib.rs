@@ -4,7 +4,7 @@ pub mod errors;
 pub mod program_id;
 pub mod states;
 
-pub use anchor_lang;
+pub use ::anchor_lang;
 use anchor_lang::prelude::*;
 pub use num_enum;
 use num_enum::TryFromPrimitive;

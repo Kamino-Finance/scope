@@ -1,11 +1,12 @@
 use std::cmp::Ordering;
 
 use anchor_lang::prelude::*;
+use borsh::{BorshDeserialize, BorshSerialize};
 
 const MAX_SAFE_EXP_DIFF: u64 = 19;
 
 #[zero_copy]
-#[derive(Debug, Default, AnchorDeserialize, AnchorSerialize)]
+#[derive(Debug, Default, BorshDeserialize, BorshSerialize)]
 pub struct Price {
     // Pyth price, integer + exponent representation
     // decimal price would be

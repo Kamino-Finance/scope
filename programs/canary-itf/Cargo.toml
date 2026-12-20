@@ -13,5 +13,5 @@ no-entrypoint = []
 staging = []
 
 [dependencies]
-anchor-lang = "0.28.0"
-bytemuck = { version = "1.4.0", features = ["min_const_generics"] }
+anchor-lang.workspace = true
+bytemuck = { workspace = true, features = ["min_const_generics"] }

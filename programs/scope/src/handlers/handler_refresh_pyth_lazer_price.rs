@@ -31,7 +31,7 @@ pub struct RefreshPythLazerPrice<'info> {
 
     /// CHECK: This is the Pyth program
     #[account(address = PYTH_LAZER_PROGRAM_ID)]
-    pub pyth_program: AccountInfo<'info>,
+    pub pyth_program: UncheckedAccount<'info>,
 
     /// CHECK: This is the Pyth storage account
     #[account(address = PYTH_LAZER_STORAGE_ID)]
@@ -39,17 +39,17 @@ pub struct RefreshPythLazerPrice<'info> {
 
     /// CHECK: This is the Pyth treasury account, validated against the Storage account
     #[account(mut, address = pyth_storage.treasury)]
-    pub pyth_treasury: AccountInfo<'info>,
+    pub pyth_treasury: UncheckedAccount<'info>,
 
     pub system_program: Program<'info, System>,
 
     /// CHECK: Sysvar fixed address
     #[account(address = SYSVAR_INSTRUCTIONS_ID)]
-    pub instructions_sysvar: AccountInfo<'info>,
+    pub instructions_sysvar: UncheckedAccount<'info>,
 }
 
 pub fn refresh_pyth_lazer_price<'info>(
-    ctx: Context<'_, '_, '_, 'info, RefreshPythLazerPrice<'info>>,
+    ctx: Context<'info, RefreshPythLazerPrice<'info>>,
     tokens: &[u16],
     serialized_pyth_message: Vec<u8>,
     ed25519_instruction_index: u16,

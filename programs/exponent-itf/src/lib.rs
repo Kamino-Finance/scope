@@ -38,16 +38,16 @@ pub mod exponent_tranching {
 pub struct UpdateMarket<'info> {
     /// CHECK: interface only; the tranching market to sync and read.
     #[account(mut)]
-    pub market: AccountInfo<'info>,
+    pub market: UncheckedAccount<'info>,
     /// CHECK: interface only; the market's return-model storage.
     #[account(mut)]
-    pub return_model_storage: AccountInfo<'info>,
+    pub return_model_storage: UncheckedAccount<'info>,
     /// CHECK: interface only; the market's address lookup table.
-    pub address_lookup_table: AccountInfo<'info>,
+    pub address_lookup_table: UncheckedAccount<'info>,
     /// CHECK: interface only; the market's SY program.
-    pub sy_program: AccountInfo<'info>,
+    pub sy_program: UncheckedAccount<'info>,
     /// CHECK: interface only; the tranching program's `__event_authority` PDA.
-    pub event_authority: AccountInfo<'info>,
+    pub event_authority: UncheckedAccount<'info>,
     /// CHECK: interface only; the tranching program itself.
-    pub program: AccountInfo<'info>,
+    pub program: UncheckedAccount<'info>,
 }

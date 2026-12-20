@@ -2,6 +2,37 @@
 members = ["programs/*"]
 resolver = "2"
 
+[workspace.dependencies]
+anchor-lang = { version = "1.2.2", default-features = false, features = ["solana-v4"] }
+anchor-spl = { version = "1.2.2", default-features = false, features = ["solana-v4", "token", "token_2022"] }
+solana-program = "4.1.0"
+borsh = "1.5"
+solana-stake-interface = "4.4"
+pyth-lazer-solana-contract = { version = "0.11.0", features = ["no-entrypoint"] }
+pyth-lazer-protocol = "0.46"
+pod-types = { git = "https://github.com/Kamino-Finance/kutils.git", tag = "pod-types-v0.3.0" }
+bytemuck = "1.14"
+chainlink-streams-report = { git = "https://github.com/smartcontractkit/data-streams-sdk.git", rev = "fb56ce042fc72bb052f1e753a6ffe19974c136b1", package = "chainlink-data-streams-report" }
+decimal-wad = "0.1.9"
+sha2 = "0.10.0"
+static_assertions = "1.1.0"
+strum = "0.27"
+
+# The solanafoundation/solana-verifiable-build version the program is verified with, CI's Agave:
+# Rust 1.97.1, cargo-build-sbf 4.4.0 and platform-tools v1.57. That cargo-build-sbf builds SBPF v3 by
+# default. solana-verify has no image for it yet, so scripts/verify-build.sh, publish.py and the
+# release steps pass the image by digest.
+[workspace.metadata.cli]
+solana = "4.3.2"
+
+[profile.dev]
+overflow-checks = true
+
 [profile.release]
 lto = "thin"
 overflow-checks = true
+
+[profile.ci]
+inherits = "dev"
+debug = false
+incremental = false

@@ -13,6 +13,7 @@ no-entrypoint = []
 cpi = ["no-entrypoint"]
 test-bpf = []
 debug = []
+anchor-debug = ["anchor-lang/anchor-debug"]
 
 [dependencies]
-anchor-lang = "0.28.0"
+anchor-lang.workspace = true
