@@ -2,9 +2,14 @@ use anchor_lang::prelude::*;
 use chainlink_streams_report::report::{
     v10::ReportDataV10, v3::ReportDataV3, v7::ReportDataV7, v8::ReportDataV8, v9::ReportDataV9,
 };
-use solana_program::program::{get_return_data, invoke};
+use kmsg::kmsg;
+use solana_program::{
+    program::{get_return_data, invoke},
+    sysvar::instructions::ID as SYSVAR_INSTRUCTIONS_ID,
+};
 
 use crate::{
+    handlers::handler_refresh_prices::check_execution_ctx,
     oracles::{
         chainlink::{
             self,
@@ -51,6 +56,10 @@ pub struct RefreshChainlinkPrice<'info> {
     /// CHECK: The program ID is validated by the verifier program.
     #[account(address = VERIFIER_PROGRAM_ID)]
     pub verifier_program_id: UncheckedAccount<'info>,
+
+    /// CHECK: Sysvar fixed address
+    #[account(address = SYSVAR_INSTRUCTIONS_ID)]
+    pub instructions_sysvar: UncheckedAccount<'info>,
 }
 
 pub fn refresh_chainlink_price<'info>(
@@ -58,6 +67,16 @@ pub fn refresh_chainlink_price<'info>(
     token: u16,
     serialized_chainlink_report: Vec<u8>,
 ) -> Result<()> {
+    if super::handler_refresh_prices::refresh_accounts(
+        &ctx.accounts.oracle_twaps,
+        ctx.remaining_accounts,
+    )?
+    .is_none()
+    {
+        return Ok(());
+    }
+    check_execution_ctx(&ctx.accounts.instructions_sysvar)?;
+
     // 1 - verify the report
     let program_id = ctx.accounts.verifier_program_id.key();
     let verifier_account = ctx.accounts.verifier_account.key();
@@ -87,7 +106,7 @@ pub fn refresh_chainlink_price<'info>(
     )?;
 
     let Some((return_program_id, return_data)) = get_return_data() else {
-        msg!("No report data found");
+        kmsg!("No report data found");
         return Err(error!(ScopeError::NoChainlinkReportData));
     };
 
@@ -182,7 +201,7 @@ pub fn refresh_chainlink_price<'info>(
     // `allows_zero_price` policy.
     match price_update_result {
         PriceUpdateResult::Updated if price.price.value == 0 && !price_type.allows_zero_price() => {
-            msg!("Price is 0 (token {token_idx}, type {price_type:?})",);
+            kmsg!("Price is 0 (token {token_idx}, type {price_type:?})",);
             return Err(error!(ScopeError::PriceNotValid));
         }
         _ => {}
@@ -190,7 +209,7 @@ pub fn refresh_chainlink_price<'info>(
 
     // Frozen entries: log the fetched price but don't update state
     if is_frozen {
-        msg!(
+        kmsg!(
             "tk {} ({:?}) is frozen, fetched price {:?} but not updating",
             token_idx,
             price_type,
@@ -207,7 +226,7 @@ pub fn refresh_chainlink_price<'info>(
                 &price,
                 oracle_mappings.twap_enabled_bitmask[token_idx],
             ) {
-                msg!("Error while updating TWAP of token {token_idx}: {e:?}",);
+                kmsg!("Error while updating TWAP of token {token_idx}: {e:?}",);
             }
         }
         _ => {}
@@ -229,7 +248,7 @@ pub fn refresh_chainlink_price<'info>(
         .get_mut(token_idx)
         .ok_or(ScopeError::BadTokenNb)?;
 
-    msg!(
+    kmsg!(
         "tk {}, {:?}: {:?} to {:?} | prev_slot: {:?}, new_slot: {:?}, crt_slot: {:?}",
         token_idx,
         price_type,

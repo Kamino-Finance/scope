@@ -44,7 +44,11 @@ pub struct EmaTwap {
 
     pub current_ema_7d: PodU128,
 
-    pub padding_1: [PodU128; 35],
+    /// The feed's refresh authority. Read and written in `twaps[0]` only; zero in every other entry.
+    /// The default key means that anyone can refresh the feed.
+    pub feed_refresh_authority: Pubkey,
+
+    pub padding_1: [PodU128; 33],
 }
 
 pod_u128_accessors!(EmaTwap {
@@ -67,12 +71,14 @@ impl Default for EmaTwap {
             updates_tracker_24h: 0,
             current_ema_7d: 0.into(),
             updates_tracker_7d: 0,
-            padding_1: [PodU128::default(); 35],
+            feed_refresh_authority: Pubkey::default(),
+            padding_1: [PodU128::default(); 33],
         }
     }
 }
 
 impl EmaTwap {
+    // Keeps feed_refresh_authority: the entry's TWAP is reset, not the feed's permissions.
     pub fn reset(&mut self) {
         self.set_current_ema_1h(0);
         self.set_current_ema_8h(0);
@@ -96,8 +102,17 @@ pub struct OracleTwaps {
 }
 
 impl OracleTwaps {
+    /// The key that must sign every refresh of this feed. The default key: the feed is open.
+    pub fn refresh_authority(&self) -> Pubkey {
+        self.twaps[0].feed_refresh_authority
+    }
+
+    pub fn set_refresh_authority(&mut self, authority: Pubkey) {
+        self.twaps[0].feed_refresh_authority = authority;
+    }
+
     pub fn reset_entry(&mut self, entry_id: usize) {
-        self.twaps[entry_id] = EmaTwap::default();
+        self.twaps[entry_id].reset();
     }
 }
 

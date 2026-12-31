@@ -11,6 +11,7 @@ solana-stake-interface = "4.4"
 pyth-lazer-solana-contract = { version = "0.11.0", features = ["no-entrypoint"] }
 pyth-lazer-protocol = "0.46"
 pod-types = { git = "https://github.com/Kamino-Finance/kutils.git", tag = "pod-types-v0.3.0" }
+kmsg = { git = "https://github.com/Kamino-Finance/kutils.git", tag = "kmsg-v0.2.1" }
 bytemuck = "1.14"
 chainlink-streams-report = { git = "https://github.com/smartcontractkit/data-streams-sdk.git", rev = "fb56ce042fc72bb052f1e753a6ffe19974c136b1", package = "chainlink-data-streams-report" }
 decimal-wad = "0.1.9"

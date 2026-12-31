@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 use decimal_wad::decimal::Decimal;
+use kmsg::kmsg;
 use num_enum::{IntoPrimitive, TryFromPrimitive};
 
 use crate::{
@@ -71,7 +72,7 @@ pub struct ConditionalData {
 impl ConditionalData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize ConditionalData");
+            kmsg!("Failed to deserialize ConditionalData");
             ScopeError::InvalidGenericData
         })
     }
@@ -86,7 +87,7 @@ impl ConditionalData {
 
     fn condition(&self) -> ScopeResult<Condition> {
         Condition::try_from(self.condition).map_err(|_| {
-            msg!("Invalid Condition discriminant: {}", self.condition);
+            kmsg!("Invalid Condition discriminant: {}", self.condition);
             ScopeError::InvalidGenericData
         })
     }
@@ -249,7 +250,7 @@ pub fn validate_mapping_cfg(
         }
     }
 
-    msg!(
+    kmsg!(
         "Validate Conditional: condition={:?}, sources={:?}, tolerance_bps={}",
         condition,
         data.sources,

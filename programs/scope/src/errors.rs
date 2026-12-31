@@ -48,7 +48,7 @@ pub enum ScopeError {
     #[msg("Refresh price instruction called in a CPI")]
     RefreshInCPI,
 
-    #[msg("Refresh price instruction preceded by unexpected ixs")]
+    #[msg("Refresh price instruction has incompatible instruction ordering")]
     RefreshWithUnexpectedIxs,
 
     #[msg("Invalid update sequence or accounts")]

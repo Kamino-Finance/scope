@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 use pyth_lazer_protocol::{
     payload::{PayloadData, PayloadPropertyValue},
     time::TimestampUs,
@@ -7,7 +8,10 @@ use pyth_lazer_protocol::{
 
 use crate::{
     states::{OracleMappings, OraclePrices},
-    utils::math::{check_confidence_interval, estimate_slot_update_from_ts},
+    utils::{
+        consts::MAX_REPORT_AGE_S,
+        math::{check_confidence_interval, estimate_slot_update_from_ts},
+    },
     warn, DatedPrice, Price, ScopeError, ScopeResult,
 };
 
@@ -31,7 +35,7 @@ pub struct PythLazerData {
 impl PythLazerData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize PythLazerData");
+            kmsg!("Failed to deserialize PythLazerData");
             ScopeError::InvalidGenericData
         })
     }
@@ -60,7 +64,7 @@ pub struct PythLazerEmaRefData {
 impl PythLazerEmaRefData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize PythLazerEmaRefData");
+            kmsg!("Failed to deserialize PythLazerEmaRefData");
             ScopeError::InvalidGenericData
         })
     }
@@ -89,7 +93,7 @@ pub struct PythLazerStoredData {
 impl PythLazerStoredData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize PythLazerStoredData");
+            kmsg!("Failed to deserialize PythLazerStoredData");
             ScopeError::InvalidGenericData
         })
     }
@@ -312,12 +316,25 @@ pub fn update_price(
     let current_onchain_timestamp_s: u64 = clock
         .unix_timestamp
         .try_into()
-        .expect("Invalid clock timestamp");
+        .map_err(|_| ScopeError::BadTimestamp)?;
     // `curr_pyth_lazer_ts` is in microseconds, so we convert into seconds
     let price_timestamp_s = u64::min(
         u64::min(curr_feed_update_timestamp, curr_timestamp_us) / 1_000_000,
         current_onchain_timestamp_s,
     );
+
+    let report_age_s = current_onchain_timestamp_s.saturating_sub(price_timestamp_s);
+    if report_age_s > MAX_REPORT_AGE_S {
+        warn!(
+            "Pyth Lazer report is {}s old (price_ts={}, onchain_ts={}), above the {}s limit, rejecting update: feed_id={}",
+            report_age_s,
+            price_timestamp_s,
+            current_onchain_timestamp_s,
+            MAX_REPORT_AGE_S,
+            data.feeds[feed_idx].feed_id.0
+        );
+        return Err(ScopeError::BadTimestamp);
+    }
 
     // Preserve EMA fields when the current payload omits `EmaPrice` — Pyth Lazer
     // is allowed to publish a tick without it (`PayloadPropertyValue::EmaPrice(Option<Price>)`).
@@ -493,7 +510,7 @@ pub fn validate_mapping_cfg(mapping: Option<&AccountInfo>, generic_data: &[u8]) 
         price_confidence_factor,
     } = PythLazerData::from_generic_data(generic_data)?;
 
-    msg!(
+    kmsg!(
         "Pyth Lazer: validating mapping with feed_id = {feed_id}, exponent = {exponent}, bid_ask_spread_factor = {bid_ask_spread_factor}, ema_enabled = {ema_enabled}, ema_confidence_factor = {ema_confidence_factor}, price_confidence_factor = {price_confidence_factor}",
     );
 

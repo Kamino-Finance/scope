@@ -1,4 +1,4 @@
-use anchor_lang::prelude::msg;
+use kmsg::kmsg;
 
 use crate::{ScopeError, ScopeResult, MAX_ENTRIES_U16};
 
@@ -20,7 +20,7 @@ pub fn validate_source_entries(entries: &[u16], own_index: u16) -> ScopeResult<(
 
     // Reject self-reference
     if entries.contains(&own_index) {
-        msg!("Source entries {entries:?} contain the entry's own index {own_index}; self-reference is not allowed",);
+        kmsg!("Source entries {entries:?} contain the entry's own index {own_index}; self-reference is not allowed",);
         return Err(ScopeError::OracleConfigInvalidSourceIndices);
     }
 

@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     oracles::most_recent_of::{get_most_recent_price_from_sources, validate_most_recent_of_params},
@@ -18,7 +19,7 @@ pub struct CappedMostRecentOfData {
 impl CappedMostRecentOfData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize CappedMostRecentOfData");
+            kmsg!("Failed to deserialize CappedMostRecentOfData");
             ScopeError::InvalidGenericData
         })
     }
@@ -97,7 +98,7 @@ pub fn validate_mapping_cfg(
         cap_entry,
     } = CappedMostRecentOfData::from_generic_data(generic_data)?;
 
-    msg!("Validate CappedMostRecentOf price with source_entries = {source_entries:?}, max_divergence_bps = {max_divergence_bps}, sources_max_age_s = {sources_max_age_s}, cap_entry = {cap_entry}",);
+    kmsg!("Validate CappedMostRecentOf price with source_entries = {source_entries:?}, max_divergence_bps = {max_divergence_bps}, sources_max_age_s = {sources_max_age_s}, cap_entry = {cap_entry}",);
 
     // Validate common MostRecentOf parameters using shared helper
     validate_most_recent_of_params(
@@ -121,7 +122,7 @@ pub fn validate_mapping_cfg(
 
     // Cap entry should not be the entry itself
     if cap_entry == own_index {
-        msg!(
+        kmsg!(
             "Cap source index {cap_entry} is the entry's own index; self-reference is not allowed"
         );
         return Err(ScopeError::OracleConfigInvalidSourceIndices);

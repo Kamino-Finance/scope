@@ -1,4 +1,5 @@
 use anchor_lang::{prelude::*, Accounts};
+use kmsg::kmsg;
 
 use crate::{oracles::check_context, states::configuration::Configuration};
 
@@ -16,7 +17,7 @@ pub fn process(ctx: Context<ApproveAdminCached>, feed_name: String) -> Result<()
 
     let configuration = &mut ctx.accounts.configuration.load_mut()?;
 
-    msg!(
+    kmsg!(
         "old admin {} new admin {}, feed_name {}",
         configuration.admin,
         configuration.admin_cached,

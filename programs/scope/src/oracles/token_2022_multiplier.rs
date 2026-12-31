@@ -28,6 +28,7 @@
 
 use anchor_lang::prelude::*;
 use anchor_spl::token_2022::spl_token_2022;
+use kmsg::kmsg;
 
 use crate::{
     compat::token_2022_scaled_ui_amount::{
@@ -35,7 +36,7 @@ use crate::{
     },
     oracles::PriceRefreshOutcome,
     utils::consts::{AUTO_APPROVAL_ANCHOR_PERIOD_S, FULL_BPS, MAX_DAILY_AUTO_APPROVAL_BPS},
-    warn, DatedPrice, Price, ScopeError, ScopeResult,
+    warn, warn_sized, DatedPrice, Price, ScopeError, ScopeResult,
 };
 
 /// How long before a scheduled multiplier activates the price stops being refreshed. Same period
@@ -67,7 +68,7 @@ pub struct Token2022MultiplierMappingData {
 impl Token2022MultiplierMappingData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize Token2022MultiplierMappingData");
+            kmsg!("Failed to deserialize Token2022MultiplierMappingData");
             ScopeError::InvalidGenericData
         })
     }
@@ -138,7 +139,7 @@ impl std::fmt::Debug for Token2022MultiplierStoredData {
 impl Token2022MultiplierStoredData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize Token2022MultiplierStoredData");
+            kmsg!("Failed to deserialize Token2022MultiplierStoredData");
             ScopeError::InvalidGenericData
         })
     }
@@ -202,7 +203,8 @@ pub fn get_price(
             None => false,
         };
         if !lifts_the_suspension {
-            warn!(
+            warn_sized!(
+                512,
                 "Scaled multiplier: mint {} is suspended and prices {}, {:?} is approved, rejecting the refresh",
                 mint_account_info.key(),
                 effective_multiplier,
@@ -275,7 +277,8 @@ pub fn get_price(
             approved_multiplier_bits: None,
             timestamp: Some(switch_timestamp),
         };
-        warn!(
+        warn_sized!(
+            1024,
             "Scaled multiplier: mint {} switches multiplier from {} to {} in {}s, suspending its price ({recorded:?})",
             mint_account_info.key(),
             effective_multiplier,
@@ -290,7 +293,8 @@ pub fn get_price(
 
     // Any other change of the multiplier in effect needs a resume, whatever the mint announced.
     if !effective_is_approved {
-        warn!(
+        warn_sized!(
+            1024,
             "Scaled multiplier: mint {} prices multiplier {} but {} is approved, suspending its price ({:?})",
             mint_account_info.key(),
             effective_multiplier,

@@ -1,4 +1,13 @@
 #![allow(clippy::result_large_err)] //Needed because we can't change Anchor result type
+
+// Above the modules, so it hides the Anchor prelude's `msg!`, which allocates each formatted line.
+#[allow(unused_macros)]
+macro_rules! msg {
+    ($($t:tt)*) => {
+        compile_error!("log with `kmsg!`")
+    };
+}
+
 pub mod compat;
 pub mod errors;
 pub mod oracles;
@@ -20,6 +29,7 @@ use program_id::PROGRAM_ID;
 pub use pyth_lazer_protocol;
 pub use pyth_lazer_solana_contract;
 pub use raydium_amm_v3;
+pub(crate) use utils::macros::{debug, info, warn, warn_sized};
 pub use whirlpool;
 
 pub use crate::{
@@ -48,9 +58,15 @@ pub mod scope {
         handler_initialize::process(ctx, feed_name)
     }
 
-    /// Note: an entry whose refresh CPIs into another program (e.g. `KlendCTokenExchangeRate`) must
-    /// be refreshed in its own single-entry call, not batched with other tokens — a CPI failure
-    /// aborts the whole transaction and cannot be skipped per-entry.
+    /// Append the feed's refresh authority as the final signer after all oracle accounts. A permissioned feed skips the update if the signature is absent.
+    /// Refresh CPI-based entries such as `KlendCTokenExchangeRate` individually because a CPI failure aborts the transaction.
+    ///
+    /// This ix must be a top-level instruction, not called through a CPI. Only Compute Budget,
+    /// Ed25519, Lighthouse, Canary and Scope instructions may precede it in its transaction.
+    ///
+    /// After an `ExponentTranching` refresh, every later price refresh in the transaction, including
+    /// `refresh_chainlink_price` and `refresh_pyth_lazer_price`, must use the same `oracle_prices`
+    /// account. Use separate transactions to refresh Exponent entries on different feeds.
     pub fn refresh_price_list<'info>(
         ctx: Context<'info, RefreshList<'info>>,
         tokens: Vec<u16>,
@@ -58,6 +74,10 @@ pub mod scope {
         handler_refresh_prices::refresh_price_list(ctx, &tokens)
     }
 
+    /// On a permissioned feed, a missing final authority signer skips verification and the price update.
+    ///
+    /// This ix must be a top-level instruction, not called through a CPI. Only Compute Budget,
+    /// Ed25519, Lighthouse, Canary and Scope instructions may precede it in its transaction.
     pub fn refresh_chainlink_price<'info>(
         ctx: Context<'info, RefreshChainlinkPrice<'info>>,
         token: u16,
@@ -70,8 +90,10 @@ pub mod scope {
         )
     }
 
-    /// IMPORTANT: we assume the tokens passed in to this ix are in the same order in which
-    /// they are found in the message payload. Thus, we rely on the client to do this work
+    /// Supply tokens in payload order. On a permissioned feed, a missing final authority signer skips the verifier CPI and the price update.
+    ///
+    /// This ix must be a top-level instruction, not called through a CPI. Only Compute Budget,
+    /// Ed25519, Lighthouse, Canary and Scope instructions may precede it in its transaction.
     pub fn refresh_pyth_lazer_price<'info>(
         ctx: Context<'info, RefreshPythLazerPrice<'info>>,
         tokens: Vec<u16>,
@@ -179,6 +201,15 @@ pub mod scope {
         feed_name: String,
     ) -> Result<()> {
         handler_set_emergency_council::process(ctx, new_emergency_council, feed_name)
+    }
+
+    /// Require a final signer for feed refreshes. Set the default public key to restore permissionless refreshes.
+    pub fn set_refresh_authority(
+        ctx: Context<SetRefreshAuthority>,
+        new_refresh_authority: Pubkey,
+        feed_name: String,
+    ) -> Result<()> {
+        handler_set_refresh_authority::process(ctx, new_refresh_authority, feed_name)
     }
 
     pub fn set_resume_authority(

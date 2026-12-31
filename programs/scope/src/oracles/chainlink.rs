@@ -9,6 +9,7 @@ use decimal_wad::{
     common::{TryMul, TrySub, WAD},
     decimal::{Decimal, U192},
 };
+use kmsg::kmsg;
 use num_bigint::BigInt;
 use num_enum::{IntoPrimitive, TryFromPrimitive};
 use num_traits::ToPrimitive;
@@ -21,12 +22,12 @@ use crate::{
     info,
     utils::{
         consts::{
-            AUTO_APPROVAL_ANCHOR_PERIOD_S, FULL_BPS, MAX_DAILY_AUTO_APPROVAL_BPS,
+            AUTO_APPROVAL_ANCHOR_PERIOD_S, FULL_BPS, MAX_DAILY_AUTO_APPROVAL_BPS, MAX_REPORT_AGE_S,
             NANOSECONDS_PER_SECOND,
         },
         math::{check_confidence_interval_decimal, estimate_slot_update_from_ts},
     },
-    warn, DatedPrice, Price, ScopeResult,
+    warn, warn_sized, DatedPrice, Price, ScopeResult,
 };
 
 const PRICE_STALENESS_S: u64 = 60;
@@ -37,11 +38,6 @@ const NAV_REPORT_STALENESS_IN_MS: u64 = 7 * 24 * 60 * 60 * 1000; // 7 days in mi
 // Our current design is to suspend the refresh of the price a certain period of time (given by this constant)
 // before the `activation_date_time` and manually resume it later
 const V10_TIME_PERIOD_BEFORE_ACTIVATION_TO_SUSPEND_S: i64 = 24 * 60 * 60; // 24 hours
-
-/// The oldest ChainlinkX report a refresh accepts, bounding the delay between fetching a report
-/// off-chain and processing it on-chain. The entry's reference multiplier is taken from the report,
-/// so an old signed report must not set it; the price's own freshness is the entry's max age.
-const V10_MAX_REPORT_AGE_S: u64 = 2 * 60;
 
 /// The approved multiplier and the one in a report may differ by at most the approved value
 /// divided by this. An exact match is not possible: the approval is an `f64`, the report a
@@ -108,7 +104,7 @@ where
 
     fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         Self::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize {}", Self::TYPE_NAME);
+            kmsg!("Failed to deserialize {}", Self::TYPE_NAME);
             ScopeError::InvalidGenericData
         })
     }
@@ -237,6 +233,7 @@ fn validate_report_feed_id(feed_id: &FeedID, mapping: &Pubkey) -> ScopeResult<()
 }
 
 fn validate_observations_timestamp(
+    feed_id: &FeedID,
     observations_ts: u64,
     last_observations_ts: u64,
     clock: &Clock,
@@ -244,10 +241,19 @@ fn validate_observations_timestamp(
     let current_onchain_ts: u64 = clock
         .unix_timestamp
         .try_into()
-        .expect("Invalid clock timestamp");
+        .map_err(|_| ScopeError::BadTimestamp)?;
 
     if observations_ts <= last_observations_ts {
         warn!("An outdated report was provided");
+        return Err(ScopeError::BadTimestamp);
+    }
+
+    let report_age_s = current_onchain_ts.saturating_sub(observations_ts);
+    if report_age_s > MAX_REPORT_AGE_S {
+        warn!(
+            "Chainlink report observed {}s ago, above the {}s limit, rejecting update: feed_id={}",
+            report_age_s, MAX_REPORT_AGE_S, feed_id
+        );
         return Err(ScopeError::BadTimestamp);
     }
 
@@ -323,6 +329,7 @@ pub fn update_price_v3(
     let existing_price_data =
         ChainlinkStandardPriceData::from_generic_data(&dated_price.generic_data)?;
     let (unix_timestamp, last_updated_slot, _) = validate_observations_timestamp(
+        &chainlink_report.feed_id,
         chainlink_report.observations_timestamp.into(),
         existing_price_data.observations_timestamp,
         clock,
@@ -338,7 +345,8 @@ pub fn update_price_v3(
     let confidence_factor: u32 =
         AnchorDeserialize::try_from_slice(&mapping_generic_data[..4]).unwrap();
     check_confidence_interval_decimal(price_dec, spread, confidence_factor).inspect_err(|_| {
-        warn!(
+        warn_sized!(
+            512,
             "Chainlink provided a price '{price_dec}' with bid '{bid_dec}' and ask\
          '{ask_dec}' not fitting the configured '{confidence_factor}' confidence factor",
         );
@@ -370,6 +378,7 @@ pub fn update_price_v7(
     let existing_price_data =
         ChainlinkStandardPriceData::from_generic_data(&dated_price.generic_data)?;
     let (unix_timestamp, last_updated_slot, _) = validate_observations_timestamp(
+        &chainlink_report.feed_id,
         chainlink_report.observations_timestamp.into(),
         existing_price_data.observations_timestamp,
         clock,
@@ -403,6 +412,7 @@ pub fn update_price_v8(
     let existing_price_data =
         ChainlinkStandardPriceData::from_generic_data(&dated_price.generic_data)?;
     let (unix_timestamp, last_updated_slot, _) = validate_observations_timestamp(
+        &chainlink_report.feed_id,
         chainlink_report.observations_timestamp.into(),
         existing_price_data.observations_timestamp,
         clock,
@@ -443,6 +453,7 @@ pub fn update_price_v9(
     let existing_price_data =
         ChainlinkStandardPriceData::from_generic_data(&dated_price.generic_data)?;
     let (unix_timestamp, last_updated_slot, _) = validate_observations_timestamp(
+        &chainlink_report.feed_id,
         chainlink_report.observations_timestamp.into(),
         existing_price_data.observations_timestamp,
         clock,
@@ -493,20 +504,11 @@ pub fn update_price_v10(
     let daily_auto_approval_bps = mapping_data.checked_daily_auto_approval_bps()?;
     let (unix_timestamp, last_updated_slot, last_observations_ts) =
         validate_observations_timestamp(
+            &chainlink_report.feed_id,
             chainlink_report.observations_timestamp.into(),
             existing_price_data.observations_timestamp,
             clock,
         )?;
-    let report_age_s = u64::try_from(clock.unix_timestamp)
-        .map_err(|_| ScopeError::BadTimestamp)?
-        .saturating_sub(chainlink_report.observations_timestamp.into());
-    if report_age_s > V10_MAX_REPORT_AGE_S {
-        warn!(
-            "Report observed {report_age_s}s ago, above the {V10_MAX_REPORT_AGE_S}s limit, rejecting update: feed_id={}",
-            chainlink_report.feed_id
-        );
-        return Err(ScopeError::BadTimestamp);
-    }
 
     // A malformed report is rejected rather than acted on through the fields that do parse.
     let price_dec = chainlink_bigint_value_parse(&chainlink_report.price)?;
@@ -527,7 +529,8 @@ pub fn update_price_v10(
             None => false,
         };
         if !lifts_the_suspension {
-            warn!(
+            warn_sized!(
+                1024,
                 "Price suspended, rejecting update: feed_id={} activation_date_time={} approved_multiplier={:?} current_multiplier={} new_multiplier={} price={} last_valid_price={:?} market_status={}",
                 chainlink_report.feed_id,
                 existing_price_data.activation_date_time,
@@ -572,7 +575,8 @@ pub fn update_price_v10(
     });
 
     if !current_is_approved {
-        warn!(
+        warn_sized!(
+            1024,
             "Unapproved multiplier, suspending price: feed_id={} approved_multiplier={} daily_auto_approval_bps={} current_multiplier={} new_multiplier={} activation_date_time={} price={} last_valid_price={:?} market_status={}",
             chainlink_report.feed_id,
             f64::from_bits(approved_bits),
@@ -623,7 +627,8 @@ pub fn update_price_v10(
             .ok_or(ScopeError::BadTimestamp)?;
 
         if clock.unix_timestamp >= activation_time_lower_bound {
-            warn!(
+            warn_sized!(
+                512,
                 "Entering the blackout period, suspending price: feed_id={} activation_date_time={} current_multiplier={} new_multiplier={} price={} last_valid_price={:?} market_status={}",
                 chainlink_report.feed_id,
                 chainlink_report.activation_date_time,

@@ -45,31 +45,35 @@ macro_rules! assert_fuzzy_price_eq {
 }
 
 #[cfg(any(target_os = "solana", not(feature = "tracing")))]
-#[macro_export]
 macro_rules! debug {
     ($($t:tt)*) => {
-        solana_program::msg!($($t)*);
+        ::kmsg::kmsg!($($t)*);
     };
 }
 
 #[cfg(any(target_os = "solana", not(feature = "tracing")))]
-#[macro_export]
 macro_rules! info {
     ($($t:tt)*) => {
-        solana_program::msg!($($t)*);
+        ::kmsg::kmsg!($($t)*);
     };
 }
 
 #[cfg(any(target_os = "solana", not(feature = "tracing")))]
-#[macro_export]
-macro_rules! warn {
+macro_rules! log_warn {
     ($($t:tt)*) => {
-        solana_program::msg!($($t)*);
+        ::kmsg::kmsg!($($t)*);
+    };
+}
+
+/// `warn!` for a line that can be longer than `kmsg!`'s buffer: `$capacity` is the buffer length.
+#[cfg(any(target_os = "solana", not(feature = "tracing")))]
+macro_rules! warn_sized {
+    ($capacity:expr, $($t:tt)*) => {
+        ::kmsg::kmsg_sized!($capacity, $($t)*);
     };
 }
 
 #[cfg(all(not(target_os = "solana"), feature = "tracing"))]
-#[macro_export]
 macro_rules! debug {
     ($($t:tt)*) => {
         tracing::debug!($($t)*);
@@ -77,7 +81,6 @@ macro_rules! debug {
 }
 
 #[cfg(all(not(target_os = "solana"), feature = "tracing"))]
-#[macro_export]
 macro_rules! info {
     ($($t:tt)*) => {
         tracing::info!($($t)*);
@@ -85,9 +88,23 @@ macro_rules! info {
 }
 
 #[cfg(all(not(target_os = "solana"), feature = "tracing"))]
-#[macro_export]
-macro_rules! warn {
+macro_rules! log_warn {
     ($($t:tt)*) => {
         tracing::warn!($($t)*);
     };
 }
+
+/// `tracing` has no line length limit, so the capacity is unused.
+#[cfg(all(not(target_os = "solana"), feature = "tracing"))]
+macro_rules! warn_sized {
+    ($capacity:expr, $($t:tt)*) => {
+        tracing::warn!($($t)*);
+    };
+}
+
+// Crate-private: `crate::warn` and the like (re-exported in lib.rs), not `scope::` macros. `warn` is
+// also a built-in attribute, so a bare `use warn` is ambiguous: the macro is `log_warn`.
+pub(crate) use debug;
+pub(crate) use info;
+pub(crate) use log_warn as warn;
+pub(crate) use warn_sized;

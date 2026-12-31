@@ -45,8 +45,8 @@ pub fn check_ref_price_difference(
         u64::from(ref_price_tolerance_bps.unwrap_or(MAX_REF_RATIO_TOLERANCE_BPS));
     if absolute_diff * FULL_BPS > ref_price_decimal * max_ref_ratio_tolerance_bps {
         warn!(
-            "Price diff is too high: absolute diff is {} for ref price {};max tolerance in bps = {}",
-            absolute_diff, ref_price_decimal, max_ref_ratio_tolerance_bps
+            "Price diff is too high: price {:?}, ref price {:?}, max tolerance in bps = {}",
+            curr_price, ref_price, max_ref_ratio_tolerance_bps
         );
         return Err(ScopeError::PriceNotValid.into());
     }

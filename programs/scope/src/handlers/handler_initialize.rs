@@ -67,6 +67,7 @@ pub fn process(ctx: Context<Initialize>, _: String) -> Result<()> {
     // Initialize oracle twap account
     oracle_twaps.oracle_prices = prices_pbk;
     oracle_twaps.oracle_mappings = oracle_pbk;
+    oracle_twaps.set_refresh_authority(Pubkey::default());
 
     Ok(())
 }

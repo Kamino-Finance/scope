@@ -1,4 +1,5 @@
 use anchor_lang::{prelude::*, InstructionData};
+use kmsg::kmsg;
 use pyth_lazer_protocol::{message::SolanaMessage, payload::PayloadData};
 use pyth_lazer_solana_contract::{
     self, ID as PYTH_LAZER_PROGRAM_ID, STORAGE_ID as PYTH_LAZER_STORAGE_ID,
@@ -8,6 +9,7 @@ use solana_program::{
 };
 
 use crate::{
+    handlers::handler_refresh_prices::check_execution_ctx,
     oracles::{pyth_lazer, OracleType},
     states::{OracleMappings, OraclePrices, OracleTwaps},
     utils::price_impl::check_ref_price_difference,
@@ -54,6 +56,16 @@ pub fn refresh_pyth_lazer_price<'info>(
     serialized_pyth_message: Vec<u8>,
     ed25519_instruction_index: u16,
 ) -> Result<()> {
+    if super::handler_refresh_prices::refresh_accounts(
+        &ctx.accounts.oracle_twaps,
+        ctx.remaining_accounts,
+    )?
+    .is_none()
+    {
+        return Ok(());
+    }
+    check_execution_ctx(&ctx.accounts.instructions_sysvar)?;
+
     // 1 - verify and deserialize the pyth message
     let verify_ix = create_pyth_lazer_verify_ix(
         ctx.accounts,
@@ -115,7 +127,7 @@ pub fn refresh_pyth_lazer_price<'info>(
                 if fail_tx_on_error {
                     return Err(e.into());
                 } else {
-                    msg!(
+                    kmsg!(
                         "Price skipped as validation failed for token {token_idx}: {:?}",
                         e
                     );
@@ -126,7 +138,7 @@ pub fn refresh_pyth_lazer_price<'info>(
 
         // Frozen entries: log the fetched price but don't update state
         if is_frozen {
-            msg!(
+            kmsg!(
                 "tk {} ({:?}) is frozen, fetched price {:?} but not updating",
                 token_idx,
                 price_type,
@@ -143,7 +155,7 @@ pub fn refresh_pyth_lazer_price<'info>(
                 &price,
                 oracle_mappings.twap_enabled_bitmask[token_idx],
             ) {
-                msg!("Error while updating TWAP of token {token_idx}: {e:?}",);
+                kmsg!("Error while updating TWAP of token {token_idx}: {e:?}",);
             }
         }
 
@@ -164,7 +176,7 @@ pub fn refresh_pyth_lazer_price<'info>(
                 if fail_tx_on_error && !oracle_mappings.is_twap_enabled(token_idx) {
                     return Err(diff_err);
                 }
-                msg!(
+                kmsg!(
                     "Price skipped as ref price check failed (token {token_idx}, type {price_type:?})",
                 );
                 continue;
@@ -176,7 +188,7 @@ pub fn refresh_pyth_lazer_price<'info>(
             .get_mut(token_idx)
             .ok_or(ScopeError::BadTokenNb)?;
 
-        msg!(
+        kmsg!(
             "tk {}, {:?}: {:?} to {:?} | prev_slot: {:?}, new_slot: {:?}, crt_slot: {:?}",
             token_idx,
             price_type,

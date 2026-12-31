@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use solana_program::borsh1::try_from_slice_unchecked;
 
 use self::spl_stake_pool::StakePool;
-use crate::{utils::SECONDS_PER_HOUR, warn, DatedPrice, Price, Result, ScopeError};
+use crate::{utils::SECONDS_PER_HOUR, warn, warn_sized, DatedPrice, Price, Result, ScopeError};
 
 const DECIMALS: u32 = 15u32;
 
@@ -42,7 +42,7 @@ pub fn get_price(
     }
 
     check_fees(&stake_pool).map_err(|e| {
-        warn!("Stake pool fees are too high: {}", e);
+        warn_sized!(512, "Stake pool fees are too high: {}", e);
         e
     })?;
 
