@@ -31,13 +31,14 @@ pub mod twap;
 use std::{fmt::DebugStruct, ops::Deref};
 
 use anchor_lang::{accounts::account_loader::AccountLoader, prelude::*};
+use kmsg::kmsg;
 
 use self::chainlink::GenericDataConvertible;
 // Re-export OracleType from states
 pub use crate::states::OracleType;
 use crate::{
     states::{DatedPrice, OracleMappings, OraclePrices, OracleTwaps},
-    warn, ScopeError,
+    warn, warn_sized, ScopeError,
 };
 
 pub fn check_context<T: anchor_lang::Bumps>(ctx: &Context<T>) -> Result<()> {
@@ -146,7 +147,7 @@ pub fn get_non_zero_price<'a>(
         OracleType::MsolStake => msol_stake::get_price(base_account, clock).map_err(Into::into),
         OracleType::JupiterLpFetch => {
             jupiter_lp::get_price_no_recompute(base_account, clock, extra_accounts).map_err(|e| {
-                warn!("Error getting Jupiter LP price: {:?}", e);
+                warn_sized!(512, "Error getting Jupiter LP price: {:?}", e);
                 e
             })
         }
@@ -193,7 +194,7 @@ pub fn get_non_zero_price<'a>(
         | OracleType::ChainlinkNAV
         | OracleType::ChainlinkX
         | OracleType::ChainlinkExchangeRate => {
-            msg!("Chainlink oracle type cannot be refreshed directly");
+            kmsg!("Chainlink oracle type cannot be refreshed directly");
             return err!(ScopeError::PriceNotValid);
         }
         OracleType::DiscountToMaturity => {
@@ -211,7 +212,7 @@ pub fn get_non_zero_price<'a>(
             redstone::get_price(base_account, &dated_price, clock).map_err(Into::into)
         }
         OracleType::PythLazer => {
-            msg!("PythLazer oracle type cannot be refreshed directly");
+            kmsg!("PythLazer oracle type cannot be refreshed directly");
             return err!(ScopeError::PriceNotValid);
         }
         OracleType::PythLazerEMA => pyth_lazer::get_ema_price(
@@ -302,7 +303,10 @@ pub fn get_non_zero_price<'a>(
     // which we can only tolerate for certain oracle types (e.g. explicit fixed price, multiplication chains
     // or balance oracles where an empty token account is a legitimate real-world state):
     if price.price.value == 0 && !price_type.allows_zero_price() {
-        warn!("Price is 0 (token {index}, type {price_type:?}): {price:?}",);
+        warn_sized!(
+            512,
+            "Price is 0 (token {index}, type {price_type:?}): {price:?}",
+        );
         return err!(ScopeError::PriceNotValid);
     }
     Ok(PriceRefreshOutcome::Updated(price))

@@ -2,6 +2,7 @@ use std::cmp::Ordering;
 
 use anchor_lang::prelude::*;
 use intbits::Bits;
+use kmsg::kmsg;
 
 use self::utils::update_ema_twaps;
 use crate::{
@@ -29,7 +30,7 @@ pub fn update_twaps(
     entry_id: usize,
     price: &DatedPrice,
     twap_enabled_bitmask: TwapEnabledBitmask,
-) -> Result<()> {
+) -> ScopeResult<()> {
     let twap = oracle_twaps
         .twaps
         .get_mut(entry_id)
@@ -42,8 +43,7 @@ pub fn update_twaps(
         price.unix_timestamp,
         price.last_updated_slot,
         twap_enabled_bitmask,
-    )?;
-    Ok(())
+    )
 }
 
 pub fn reset_twap(oracle_twaps: &mut OracleTwaps, entry_id: usize) -> Result<()> {
@@ -154,7 +154,7 @@ mod utils {
             price_decimal * smoothing_factor + (Decimal::one() - smoothing_factor) * ema_decimal;
 
         let value: u128 = new_ema.to_scaled_val().map_err(|e| {
-            msg!("Error when scaling ema value: {e:?}",);
+            kmsg!("Error when scaling ema value: {e:?}",);
             ScopeError::IntegerOverflow
         })?;
 

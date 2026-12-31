@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::{kmsg, kmsg_sized};
 use strum::IntoEnumIterator;
 
 use crate::{
@@ -10,6 +11,13 @@ use crate::{
     utils::{consts::FULL_BPS, maybe_account, pdas::seeds},
     ScopeError, MAX_ENTRIES, MAX_ENTRIES_U16,
 };
+
+// Buffer lengths of the audit lines longer than `kmsg::DEFAULT_LINE_LEN`; the tests check that
+// the worst case of each line fits.
+const MAPPING_LOG_LEN: usize = 512;
+const METADATA_LOG_LEN: usize = 768;
+const REF_PRICE_LOG_LEN: usize = 512;
+const GROUP_IDS_LOG_LEN: usize = 1024;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub enum UpdateOracleMappingAndMetadataEntry {
@@ -129,16 +137,16 @@ pub fn process(
         let current_type = oracle_mappings.get_entry_type(entry_id)?;
         let current_mapping_pk = oracle_mappings.get_entry_mapping_pk(entry_id);
 
-        msg!("**********************************");
+        kmsg!("**********************************");
         let old_name = if oracle_mappings.is_entry_used(entry_id) {
             let name = metadatas[entry_id].get_name();
-            msg!(
+            kmsg!(
                 "Updating entry {entry_id} - \"{name}\" of type {current_type:?} - pk {current_mapping_pk:?} with {} updates",
                 entry_updates.len()
             );
             name.to_string()
         } else {
-            msg!(
+            kmsg!(
                 "Updating unused entry {entry_id} with {} updates",
                 entry_updates.len()
             );
@@ -156,23 +164,27 @@ pub fn process(
         let mut mapping_has_been_updated = false;
         let mut mapping_updated_check = move || {
             if mapping_has_been_updated {
-                msg!("Mapping config updated twice for the same entry");
+                kmsg!("Mapping config updated twice for the same entry");
                 return err!(ScopeError::InvalidUpdateSequenceOrAccounts);
             }
             mapping_has_been_updated = true;
             Ok(())
         };
 
-        msg!("Before updates:");
-        msg!("{:?}", oracle_mappings.to_debug_print_entry(entry_id));
-        msg!("{:?}", metadatas[entry_id]);
+        kmsg!("Before updates:");
+        kmsg_sized!(
+            MAPPING_LOG_LEN,
+            "{:?}",
+            oracle_mappings.to_debug_print_entry(entry_id)
+        );
+        kmsg_sized!(METADATA_LOG_LEN, "{:?}", metadatas[entry_id]);
 
         for update in entry_updates {
             match update {
                 UpdateOracleMappingAndMetadataEntry::RemoveEntry => {
                     mapping_updated_check()?;
 
-                    msg!("Removing entry");
+                    kmsg!("Removing entry");
                     oracle_mappings.reset_entry(entry_id);
                     oracle_prices.reset_entry(entry_id);
                     oracle_twaps.reset_entry(entry_id);
@@ -185,7 +197,7 @@ pub fn process(
                     mapping_updated_check()?;
 
                     if new_price_type.is_twap() {
-                        msg!("Use MappingTwapEntry to set TWAP entries");
+                        kmsg!("Use MappingTwapEntry to set TWAP entries");
                         return err!(ScopeError::InvalidUpdateSequenceOrAccounts);
                     }
 
@@ -195,9 +207,9 @@ pub fn process(
                     let price_info_pk = price_info.key();
                     let price_info_opt = maybe_account(price_info);
                     if price_info_opt.is_none() {
-                        msg!("Set oracle mapping to type {new_price_type:?} and generic data {new_generic_data:?} (no account)",);
+                        kmsg!("Set oracle mapping to type {new_price_type:?} and generic data {new_generic_data:?} (no account)",);
                     } else {
-                        msg!(
+                        kmsg!(
                             "Set oracle mapping to type {new_price_type:?} with price info {price_info_pk} and generic data {new_generic_data:?}",
                         );
                     }
@@ -225,7 +237,7 @@ pub fn process(
                         || current_mapping_pk != new_mapping_pk
                         || update_generic_data_must_reset_price(new_price_type)
                     {
-                        msg!("Resetting price due to mapping config update");
+                        kmsg!("Resetting price due to mapping config update");
                         oracle_prices.reset_entry(entry_id);
                         oracle_twaps.reset_entry(entry_id);
                     }
@@ -257,16 +269,16 @@ pub fn process(
                         let current_twap_source = oracle_mappings.get_twap_source(entry_id);
                         match current_twap_source {
                             Some(current_twap_source) => {
-                                msg!(
+                                kmsg!(
                                     "Set TWAP source from {current_twap_source} to {twap_source} - \"{target_name}\"",
                                 );
                             }
                             None => {
-                                msg!("WARNING: current TWAP source is not defined; setting it to {twap_source} - \"{target_name}\"",);
+                                kmsg!("WARNING: current TWAP source is not defined; setting it to {twap_source} - \"{target_name}\"",);
                             }
                         }
                     } else {
-                        msg!("Set oracle mapping to {new_price_type:?} source {twap_source} - \"{target_name}\"",);
+                        kmsg!("Set oracle mapping to {new_price_type:?} source {twap_source} - \"{target_name}\"",);
                     }
 
                     oracle_mappings.set_twap_source(entry_id, new_price_type, twap_source)?;
@@ -278,11 +290,11 @@ pub fn process(
 
                     let new_ema_type = new_price_type.to_ema_type()?;
                     if !oracle_mappings.is_entry_used(twap_source.into()) {
-                        msg!("WARNING: TWAP source entry {twap_source} is not defined",);
+                        kmsg!("WARNING: TWAP source entry {twap_source} is not defined",);
                     } else if !oracle_mappings
                         .is_twap_enabled_for_ema_type(twap_source.into(), new_ema_type)
                     {
-                        msg!("WARNING: TWAP source entry {twap_source} does not have TWAP type {new_ema_type:?} enabled",);
+                        kmsg!("WARNING: TWAP source entry {twap_source} does not have TWAP type {new_ema_type:?} enabled",);
                     }
 
                     oracle_prices.reset_entry(entry_id);
@@ -293,18 +305,18 @@ pub fn process(
                 ) => {
                     let twap_enabled_bitmask = TwapEnabledBitmask::try_from(twap_enabled_bitmask)?;
                     if twap_enabled_bitmask == oracle_mappings.get_twap_enabled_bitmask(entry_id) {
-                        msg!("Twap enabled bitmask is already {twap_enabled_bitmask:?}, skipping",);
+                        kmsg!("Twap enabled bitmask is already {twap_enabled_bitmask:?}, skipping",);
                         continue;
                     }
                     for ema_type in EmaType::iter() {
                         if !oracle_mappings.is_twap_enabled_for_ema_type(entry_id, ema_type)
                             && twap_enabled_bitmask.is_twap_enabled_for_ema_type(ema_type)
                         {
-                            msg!("Enabling {ema_type:?} TWAP",);
+                            kmsg!("Enabling {ema_type:?} TWAP",);
                         } else if oracle_mappings.is_twap_enabled_for_ema_type(entry_id, ema_type)
                             && !twap_enabled_bitmask.is_twap_enabled_for_ema_type(ema_type)
                         {
-                            msg!("Disabling {ema_type:?} TWAP",);
+                            kmsg!("Disabling {ema_type:?} TWAP",);
                         }
                     }
 
@@ -325,7 +337,7 @@ pub fn process(
                     let target_name = ref_price_index.as_ref().map(|id| {
                         maybe_get_entry_name(&oracle_mappings, metadatas, usize::from(*id))
                     });
-                    msg!("Updating ref price from \"{old_target_name:?}\" - {old_ref_price:?} - {old_ref_price_tolerance_bps:?}bps to \"{target_name:?}\" - {ref_price_index:?} - {ref_price_tolerance_bps:?}bps",);
+                    kmsg_sized!(REF_PRICE_LOG_LEN, "Updating ref price from \"{old_target_name:?}\" - {old_ref_price:?} - {old_ref_price_tolerance_bps:?}bps to \"{target_name:?}\" - {ref_price_index:?} - {ref_price_tolerance_bps:?}bps",);
 
                     if let Some(ref_price_index) = ref_price_index {
                         require_gt!(MAX_ENTRIES_U16, ref_price_index, ScopeError::BadTokenNb);
@@ -335,7 +347,9 @@ pub fn process(
                             ScopeError::RefPriceSelfReference
                         );
                         if !oracle_mappings.is_entry_used(ref_price_index.into()) {
-                            msg!("WARNING: Reference price entry {ref_price_index} is not defined",);
+                            kmsg!(
+                                "WARNING: Reference price entry {ref_price_index} is not defined",
+                            );
                         }
                     }
                     oracle_mappings.set_ref_price(entry_id, ref_price_index);
@@ -343,11 +357,11 @@ pub fn process(
                         .set_ref_price_tolerance_bps(entry_id, ref_price_tolerance_bps)?;
                 }
                 UpdateOracleMappingAndMetadataEntry::MetadataName(new_name) => {
-                    msg!("Setting token metadata name from \"{old_name}\" to \"{new_name}\"",);
+                    kmsg!("Setting token metadata name from \"{old_name}\" to \"{new_name}\"",);
                     metadatas[entry_id].set_name(&new_name);
                 }
                 UpdateOracleMappingAndMetadataEntry::MetadataMaxPriceAgeSlots(max_age_slots) => {
-                    msg!(
+                    kmsg!(
                         "Setting token max age (in slots) from {} to {}",
                         metadatas[entry_id].max_age_price_slots,
                         max_age_slots
@@ -356,7 +370,8 @@ pub fn process(
                 }
                 UpdateOracleMappingAndMetadataEntry::MetadataGroupIdsBitset(bitset) => {
                     let old_bitset = metadatas[entry_id].group_ids_bitset;
-                    msg!(
+                    kmsg_sized!(
+                        GROUP_IDS_LOG_LEN,
                         "Setting token group IDs\n\
                         from: raw {} == binary {:#b} == positions {:?}\n\
                           to: raw {} == binary {:#b} == positions {:?}",
@@ -377,7 +392,7 @@ pub fn process(
                         eager_eval_price_move_bps,
                         ScopeError::EagerEvalBpsOutOfRange
                     );
-                    msg!(
+                    kmsg!(
                         "Setting token eager eval threshold (in bps) from {} to {}",
                         metadatas[entry_id].eager_eval_price_move_bps,
                         eager_eval_price_move_bps
@@ -387,9 +402,13 @@ pub fn process(
             }
         }
 
-        msg!("After updates:");
-        msg!("{:?}", oracle_mappings.to_debug_print_entry(entry_id));
-        msg!("{:?}", metadatas[entry_id]);
+        kmsg!("After updates:");
+        kmsg_sized!(
+            MAPPING_LOG_LEN,
+            "{:?}",
+            oracle_mappings.to_debug_print_entry(entry_id)
+        );
+        kmsg_sized!(METADATA_LOG_LEN, "{:?}", metadatas[entry_id]);
     }
 
     Ok(())

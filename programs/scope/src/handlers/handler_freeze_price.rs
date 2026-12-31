@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     oracles::check_context,
@@ -39,7 +40,7 @@ pub fn process(ctx: Context<FreezePrice>, token: u16, freeze: bool) -> Result<()
         );
 
         oracle_mappings.freeze(entry_id);
-        msg!("Frozen price entry {}", entry_id);
+        kmsg!("Frozen price entry {}", entry_id);
     } else {
         // Check entry is frozen
         require!(
@@ -48,7 +49,7 @@ pub fn process(ctx: Context<FreezePrice>, token: u16, freeze: bool) -> Result<()
         );
 
         oracle_mappings.unfreeze(entry_id);
-        msg!("Unfrozen price entry {}", entry_id);
+        kmsg!("Unfrozen price entry {}", entry_id);
     }
 
     Ok(())

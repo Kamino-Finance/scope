@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 use decimal_wad::decimal::Decimal;
+use kmsg::{kmsg, kmsg_sized};
 
 use crate::{
     oracles::{
@@ -14,6 +15,9 @@ use crate::{
     utils::pdas::seeds,
     ScopeError,
 };
+
+// Buffer length of the audit line; a test checks that its worst case fits.
+const RESUME_LOG_LEN: usize = 512;
 
 #[derive(Accounts)]
 #[instruction(token: u16, feed_name: String)]
@@ -57,7 +61,8 @@ pub fn process(
     } else {
         "resume_authority"
     };
-    msg!(
+    kmsg_sized!(
+        RESUME_LOG_LEN,
         "ResumeSuspendedPrice, token: {} ({}), approving the multiplier {}, authority: {} ({})",
         token,
         str_name,
@@ -91,7 +96,7 @@ pub fn process(
             // Parse existing price data
             let mut existing_price_data =
                 ChainlinkXPriceData::from_generic_data(&dated_price.generic_data)?;
-            msg!("Current deserialized price data: {:?}", existing_price_data);
+            kmsg!("Current deserialized price data: {:?}", existing_price_data);
 
             // Check that the price is currently suspended
             if !existing_price_data.suspended {
@@ -120,7 +125,7 @@ pub fn process(
 
             let mut stored_data =
                 Token2022MultiplierStoredData::from_generic_data(&dated_price.generic_data)?;
-            msg!("Current deserialized price data: {:?}", stored_data);
+            kmsg!("Current deserialized price data: {:?}", stored_data);
 
             require!(stored_data.suspended, ScopeError::PriceNotSuspended);
             stored_data.approved_multiplier_bits = Some(approved_multiplier.to_bits());

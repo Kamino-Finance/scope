@@ -2,6 +2,7 @@
 use std::convert::TryInto;
 
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     utils::{
@@ -20,7 +21,7 @@ pub struct DiscountToMaturityData {
 impl DiscountToMaturityData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize DiscountToMaturityData");
+            kmsg!("Failed to deserialize DiscountToMaturityData");
             ScopeError::InvalidGenericData
         })
     }
@@ -71,7 +72,7 @@ pub fn validate_mapping_cfg(
         maturity_timestamp,
     } = DiscountToMaturityData::from_generic_data(cfg_raw)?;
 
-    msg!(
+    kmsg!(
         "Validate DiscountToMaturity price with discount per year set to {discount_per_year_bps} bps and expire timestamp set to {maturity_timestamp}",
     );
 
@@ -79,7 +80,7 @@ pub fn validate_mapping_cfg(
     if u128::from(time_left_s) * u128::from(discount_per_year_bps)
         > u128::from(FULL_BPS) * u128::from(SECONDS_PER_YEAR)
     {
-        msg!("Discount per year is too high for the remaining time");
+        kmsg!("Discount per year is too high for the remaining time");
         return Err(ScopeError::InvalidGenericData);
     }
     Ok(())
@@ -100,7 +101,7 @@ fn get_discounted_price(time_left_s: u64, discount_per_year_bps: u16) -> ScopeRe
     let price = nine_dec.saturating_sub(discount);
     Ok(Price {
         value: price.try_into().map_err(|_| {
-            msg!("Overflow while computing discounted price");
+            kmsg!("Overflow while computing discounted price");
             ScopeError::IntegerOverflow
         })?,
         exp: PRICE_DECIMALS.into(),

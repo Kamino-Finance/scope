@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     states::oracle_prices::OraclePrices, warn, DatedPrice, ScopeError, ScopeResult, MAX_ENTRIES_U16,
@@ -16,7 +17,7 @@ pub struct CappedFlooredData {
 impl CappedFlooredData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize CappedFlooredData");
+            kmsg!("Failed to deserialize CappedFlooredData");
             ScopeError::InvalidGenericData
         })
     }
@@ -149,7 +150,7 @@ pub fn validate_mapping_cfg(
         sources_max_age_s,
     } = CappedFlooredData::from_generic_data(generic_data)?;
 
-    msg!("Validate CappedFloored price with source_entry = {source_entry}, cap_entry = {cap_entry_opt:?}, floor_entry = {floor_entry_opt:?}, sources_max_age_s = {sources_max_age_s}",);
+    kmsg!("Validate CappedFloored price with source_entry = {source_entry}, cap_entry = {cap_entry_opt:?}, floor_entry = {floor_entry_opt:?}, sources_max_age_s = {sources_max_age_s}",);
 
     if source_entry >= MAX_ENTRIES_U16 {
         warn!("Invalid source index {source_entry} for CappedFloored oracle",);
@@ -162,7 +163,7 @@ pub fn validate_mapping_cfg(
         .flatten()
     {
         if entry == own_index {
-            msg!("Source index {entry} is the entry's own index; self-reference is not allowed");
+            kmsg!("Source index {entry} is the entry's own index; self-reference is not allowed");
             return Err(ScopeError::OracleConfigInvalidSourceIndices);
         }
     }

@@ -1,4 +1,5 @@
 use anchor_lang::{prelude::*, Accounts};
+use kmsg::kmsg;
 
 use crate::oracles::check_context;
 
@@ -14,7 +15,7 @@ pub struct SetAdminCached<'info> {
 pub fn process(ctx: Context<SetAdminCached>, new_admin: Pubkey, feed_name: String) -> Result<()> {
     check_context(&ctx)?;
 
-    msg!(
+    kmsg!(
         "setting admin_cached to {} feed_name {}",
         new_admin,
         feed_name

@@ -36,6 +36,15 @@ static_assertions::const_assert_eq!(ORACLE_TWAPS_SIZE, std::mem::size_of::<super
 static_assertions::const_assert_eq!(0, std::mem::size_of::<super::OracleTwaps>() % 8);
 static_assertions::const_assert_eq!(std::mem::size_of::<TwapEnabledBitmask>(), 1);
 static_assertions::const_assert_eq!(std::mem::align_of::<EmaTwap>(), 8);
+static_assertions::const_assert_eq!(std::mem::size_of::<EmaTwap>(), 672);
+static_assertions::const_assert_eq!(std::mem::offset_of!(EmaTwap, feed_refresh_authority), 112);
+static_assertions::const_assert_eq!(std::mem::offset_of!(EmaTwap, padding_1), 144);
+// Account bytes of twaps[0].feed_refresh_authority: discriminator, two links, live TWAP fields.
+static_assertions::const_assert_eq!(
+    8 + std::mem::offset_of!(super::OracleTwaps, twaps)
+        + std::mem::offset_of!(EmaTwap, feed_refresh_authority),
+    184
+);
 
 // --- OracleMappings static assertions ---
 static_assertions::const_assert_eq!(

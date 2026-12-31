@@ -2,6 +2,7 @@ use std::cmp::min;
 
 use anchor_lang::prelude::*;
 use decimal_wad::{common::TryMul, decimal::Decimal};
+use kmsg::kmsg;
 
 use crate::{
     states::OraclePrices, utils::source_entries::validate_source_entries, warn, DatedPrice, Price,
@@ -28,7 +29,7 @@ pub struct MultiplicationChainData {
 impl MultiplicationChainData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize MultiplicationChainData");
+            kmsg!("Failed to deserialize MultiplicationChainData");
             ScopeError::InvalidGenericData
         })
     }
@@ -113,7 +114,7 @@ pub fn validate_mapping_cfg(
         sources_max_age_s,
     } = MultiplicationChainData::from_generic_data(generic_data)?;
 
-    msg!("Validate MultiplicationChain price with source_entries = {source_entries:?}, sources_max_age_s = {sources_max_age_s}",);
+    kmsg!("Validate MultiplicationChain price with source_entries = {source_entries:?}, sources_max_age_s = {sources_max_age_s}",);
 
     // Validate at least one valid entry, sentinels only at the end, no self-reference
     validate_source_entries(&source_entries, own_index)?;

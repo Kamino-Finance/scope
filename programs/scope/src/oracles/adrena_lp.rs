@@ -1,5 +1,6 @@
 pub use adrena_perp_itf as adrena;
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     utils::{
@@ -24,7 +25,7 @@ pub fn validate_adrena_pool(account: Option<&AccountInfo>, clock: &Clock) -> Res
         return err!(ScopeError::PriceNotValid);
     }
 
-    msg!(
+    kmsg!(
         "Validated Adrena pool mapping with name {}, current price {} updated {} seconds ago",
         adrena_pool.name,
         adrena_pool.lp_token_price_usd,

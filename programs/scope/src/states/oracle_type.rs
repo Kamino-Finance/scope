@@ -293,4 +293,67 @@ impl OracleType {
             | OracleType::CanaryBreakers => false,
         }
     }
+
+    /// Whether a refresh of this type may only be followed, in its transaction, by refreshes of the
+    /// same feed. A type is listed when its refresh runs code from a program its mapped account
+    /// names: anyone can create a feed, and so choose that code.
+    pub fn restricts_following_refreshes(self) -> bool {
+        match self {
+            OracleType::ExponentTranching => true,
+
+            OracleType::Unused
+            | OracleType::DeprecatedPlaceholder1
+            | OracleType::DeprecatedPlaceholder2
+            | OracleType::DeprecatedPlaceholder3
+            | OracleType::DeprecatedPlaceholder4
+            | OracleType::DeprecatedPlaceholder5
+            | OracleType::DeprecatedPlaceholder6
+            | OracleType::DeprecatedPlaceholder7
+            | OracleType::DeprecatedPlaceholder8
+            | OracleType::DeprecatedPlaceholder9
+            | OracleType::DeprecatedPlaceholder10
+            | OracleType::DeprecatedPlaceholder11
+            | OracleType::DeprecatedPlaceholder12
+            | OracleType::DeprecatedPlaceholder13
+            | OracleType::OrcaWhirlpoolAtoB
+            | OracleType::OrcaWhirlpoolBtoA
+            | OracleType::RaydiumAmmV3AtoB
+            | OracleType::RaydiumAmmV3BtoA
+            | OracleType::MeteoraDlmmAtoB
+            | OracleType::MeteoraDlmmBtoA
+            | OracleType::TotalMintSupply
+            | OracleType::SplBalance
+            | OracleType::StakedSolBalance
+            | OracleType::JupiterLpFetch
+            | OracleType::AdrenaLp
+            | OracleType::FlashtradeLp
+            | OracleType::KlendCTokenExchangeRate
+            | OracleType::SplStake
+            | OracleType::MsolStake
+            | OracleType::JitoRestaking
+            | OracleType::Securitize
+            | OracleType::Token2022Multiplier
+            | OracleType::FixedPrice
+            | OracleType::DiscountToMaturity
+            | OracleType::ScopeTwap1h
+            | OracleType::ScopeTwap8h
+            | OracleType::ScopeTwap24h
+            | OracleType::ScopeTwap7d
+            | OracleType::MostRecentOf
+            | OracleType::CappedMostRecentOf
+            | OracleType::MultiplicationChain
+            | OracleType::CappedFloored
+            | OracleType::Conditional
+            | OracleType::Chainlink
+            | OracleType::ChainlinkRWA
+            | OracleType::ChainlinkNAV
+            | OracleType::ChainlinkX
+            | OracleType::ChainlinkExchangeRate
+            | OracleType::PythLazer
+            | OracleType::PythLazerEMA
+            | OracleType::RedStone
+            | OracleType::Canary
+            | OracleType::CanaryBreakers => false,
+        }
+    }
 }

@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{oracles::check_context, utils::pdas::seeds};
 
@@ -18,7 +19,7 @@ pub fn process(
 ) -> Result<()> {
     check_context(&ctx)?;
 
-    msg!(
+    kmsg!(
         "setting resume_authority to {} feed_name {}",
         new_resume_authority,
         feed_name

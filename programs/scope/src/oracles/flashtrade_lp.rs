@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 pub use flashtrade_perp_itf as flashtrade;
+use kmsg::kmsg;
 
 use crate::{
     utils::{
@@ -23,7 +24,7 @@ pub fn validate_flashtrade_pool(account: Option<&AccountInfo>, clock: &Clock) ->
         return err!(ScopeError::PriceNotValid);
     }
 
-    msg!(
+    kmsg!(
         "Validated flashtrade pool mapping with name {}, current price {} updated {} seconds ago",
         flp_pool.name,
         flp_pool.compounding_lp_price,

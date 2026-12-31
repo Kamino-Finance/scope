@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use kmsg::kmsg;
 
 use crate::{
     states::OraclePrices,
@@ -20,7 +21,7 @@ pub struct MostRecentOfData {
 impl MostRecentOfData {
     pub fn from_generic_data(mut buff: &[u8]) -> ScopeResult<Self> {
         AnchorDeserialize::deserialize(&mut buff).map_err(|_| {
-            msg!("Failed to deserialize MostRecentOfData");
+            kmsg!("Failed to deserialize MostRecentOfData");
             ScopeError::InvalidGenericData
         })
     }
@@ -134,7 +135,7 @@ fn assert_prices_within_max_divergence(
     math::check_confidence_interval_decimal_bps(smaller_dec, spread, u32::from(max_divergence_bps))
         .map_err(|_| {
             warn!(
-                "MostRecentOf: max divergence of {} bps violated. Smallest price (entry {}): value = {}, exp = {}. Greatest price (entry {}): value = {}, exp = {}. Spread = {}",
+                "MostRecentOf: max divergence of {} bps violated. Smallest price (entry {}): value = {}, exp = {}. Greatest price (entry {}): value = {}, exp = {}",
                 max_divergence_bps,
                 smaller_index,
                 smaller.value,
@@ -142,7 +143,6 @@ fn assert_prices_within_max_divergence(
                 greater_index,
                 greater.value,
                 greater.exp,
-                spread,
             );
             ScopeError::MostRecentOfMaxDivergenceBpsViolated
         })
@@ -187,7 +187,7 @@ pub fn validate_mapping_cfg(
         sources_max_age_s,
     } = MostRecentOfData::from_generic_data(generic_data)?;
 
-    msg!("Validate MostRecentOf price with source_entries = {source_entries:?}, max_divergence_bps = {max_divergence_bps}, sources_max_age_s = {sources_max_age_s}",);
+    kmsg!("Validate MostRecentOf price with source_entries = {source_entries:?}, max_divergence_bps = {max_divergence_bps}, sources_max_age_s = {sources_max_age_s}",);
 
     validate_most_recent_of_params(
         &source_entries,

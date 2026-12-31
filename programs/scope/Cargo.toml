@@ -1,6 +1,6 @@
 [package]
 name = "scope"
-version = "0.46.0"
+version = "0.47.0"
 description = "Scope is Kamino's oracle aggregator"
 repository = "https://github.com/Kamino-Finance/scope"
 edition = "2021"
@@ -48,6 +48,7 @@ solana-program = { workspace = true, features = ["borsh"] }
 solana-stake-interface = { workspace = true, features = ["borsh"] }
 bytemuck = { workspace = true, features = ["min_const_generics", "derive"] }
 pod-types.workspace = true
+kmsg.workspace = true
 num_enum = "0.7.0"
 cfg-if = "1.0.0"
 serde = { version = "1.0.136", optional = true }
