@@ -588,6 +588,12 @@
     "max_age_slot": 200,
     "group_ids": [ 2 ]
   },
+  "177": {
+    "label": "USDG breaker",
+    "oracle_type": "CanaryBreakers",
+    "oracle_mapping": "8dAZPBoQiJsW7eyPsZ1oiXKVU3puVCQjpoZiZm23tuY2",
+    "max_age_slot": 250
+  },
   "179": {
     "label": "PythLazer FARTCOIN/USD",
     "oracle_type": "PythLazer",
@@ -776,6 +782,8 @@
     "oracle_type": "OrcaWhirlpoolAtoB",
     "oracle_mapping": "FXZWD1ZwT9Uppcghe35ACM5K718vGepaHLMW1nrw9bRA",
     "twap_enabled": ["1h"],
+    "ref_price": 191,
+    "ref_price_tolerance_bps": 2,
     "max_age_slot": 375,
     "group_ids": [ 2 ]
   },
